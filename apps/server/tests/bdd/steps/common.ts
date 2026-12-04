@@ -146,10 +146,6 @@ bdd.given('笔记本中有多篇来源', async (ctx) => {
   }
 });
 
-bdd.given('笔记本中无来源', () => {
-  /* no-op — a fresh notebook has no sources */
-});
-
 bdd.given('会话中有一条用户消息"{内容}"', async (ctx, 内容) => {
   const nid = ctx.fixtures['当前笔记本']['id'];
   const sid = ctx.fixtures['当前会话']['id'];
@@ -169,20 +165,6 @@ bdd.when('发送 GET 请求"{路径}"', async (ctx, 路径) => {
   await send(ctx, 'get', 路径 as string);
 });
 
-bdd.when('发送 POST 请求"{路径}"，内容为：', async (ctx, 路径, docString) => {
-  const body = docString !== undefined ? JSON.parse(docString as string) : {};
-  await send(ctx, 'post', 路径 as string, body);
-});
-
-bdd.when('发送 PATCH 请求"{路径}"，内容为：', async (ctx, 路径, docString) => {
-  const body = docString !== undefined ? JSON.parse(docString as string) : {};
-  await send(ctx, 'patch', 路径 as string, body);
-});
-
-bdd.when('发送 DELETE 请求"{路径}"', async (ctx, 路径) => {
-  await send(ctx, 'delete', 路径 as string);
-});
-
 // ══════════════════════════════════════════════════════════════════════════════
 // When — 笔记本管理
 // ══════════════════════════════════════════════════════════════════════════════
@@ -193,11 +175,6 @@ bdd.when('创建一个名为"{名称}"的笔记本', async (ctx, 名称) => {
 
 bdd.when('请求笔记本列表', async (ctx) => {
   ctx.response = await ctx.client.get('/v2/notebooks');
-});
-
-bdd.when('请求笔记本"{名称}"的详情', async (ctx) => {
-  const id = ctx.fixtures['当前笔记本']['id'];
-  ctx.response = await ctx.client.get(`/v2/notebooks/${id}`);
 });
 
 bdd.when('将笔记本重命名为"{新名称}"', async (ctx, 新名称) => {
@@ -387,44 +364,6 @@ bdd.when('从当前来源移除该标签', async (ctx) => {
 });
 
 // ══════════════════════════════════════════════════════════════════════════════
-// When — 模型管理 / 命令系统
-// ══════════════════════════════════════════════════════════════════════════════
-
-bdd.when('请求模型列表', async (ctx) => {
-  ctx.response = await ctx.client.get('/v2/models');
-});
-
-bdd.when('按角色"{角色}"筛选模型', async (ctx, 角色) => {
-  ctx.response = await ctx.client.get(`/v2/models?role=${角色}`);
-});
-
-bdd.given(
-  '已知一个模型标识',
-  async (ctx) => {
-    // Requires a configured model; fixture uses empty config so scenarios
-    // depending on this will fail at the GET step. Kept for parity with v1.
-    const res = await ctx.client.get('/v2/models');
-    const models = (res.body as any)?.models ?? [];
-    if (!models.length) throw new Error('no models configured');
-    return models[0].id as Record<string, unknown>;
-  },
-  '当前模型标识',
-);
-
-bdd.when('请求该模型详情', async (ctx) => {
-  const id = ctx.fixtures['当前模型标识'];
-  ctx.response = await ctx.client.get(`/v2/models/${id}`);
-});
-
-bdd.when('请求不存在的模型"{模型id}"', async (ctx, 模型id) => {
-  ctx.response = await ctx.client.get(`/v2/models/${模型id}`);
-});
-
-bdd.when('请求命令列表', async (ctx) => {
-  ctx.response = await ctx.client.get('/v2/commands');
-});
-
-// ══════════════════════════════════════════════════════════════════════════════
 // Then — 断言
 // ══════════════════════════════════════════════════════════════════════════════
 
@@ -442,25 +381,6 @@ bdd.thenStep('响应状态码为{状态码:d}', (ctx, 状态码) => {
 bdd.thenStep('响应中"{字段}"的值为"{期望值}"', (ctx, 字段, 期望值) => {
   const data = bodyOf(ctx);
   expect(String(data[字段])).toBe(期望值);
-});
-
-bdd.thenStep('响应中"{字段}"的值为{期望值:d}', (ctx, 字段, 期望值) => {
-  const data = bodyOf(ctx);
-  expect(data[字段]).toBe(期望值);
-});
-
-bdd.thenStep('响应中"{字段}"为真', (ctx, 字段) => {
-  expect(bodyOf(ctx)[字段]).toBe(true);
-});
-
-bdd.thenStep('响应中"{字段}"为假', (ctx, 字段) => {
-  expect(bodyOf(ctx)[字段]).toBe(false);
-});
-
-bdd.thenStep('响应错误码为"{错误码}"', (ctx, 错误码) => {
-  const data = bodyOf(ctx);
-  const actual = data.error_code ?? data.detail?.error_code;
-  expect(actual).toBe(错误码);
 });
 
 bdd.thenStep('响应列表包含{数量:d}条记录', (ctx, 数量) => {
@@ -481,48 +401,7 @@ bdd.thenStep('该笔记本不存在', async (ctx) => {
   expect(res.status).toBe(404);
 });
 
-bdd.thenStep('响应中"{字段}"包含"{子串}"', (ctx, 字段, 子串) => {
-  const data = bodyOf(ctx);
-  expect(String(data[字段])).toContain(子串);
-});
-
-bdd.thenStep('响应中"{字段}"为空列表', (ctx, 字段) => {
-  expect(bodyOf(ctx)[字段]).toEqual([]);
-});
-
 bdd.thenStep('响应中包含"{字段}"字段', (ctx, 字段) => {
   const data = bodyOf(ctx);
   expect(data).toHaveProperty(字段);
-});
-
-bdd.thenStep('响应中"{字段}"为列表', (ctx, 字段) => {
-  expect(Array.isArray(bodyOf(ctx)[字段])).toBe(true);
-});
-
-bdd.thenStep('所有模型均包含角色"{角色}"', (ctx, 角色) => {
-  const data = bodyOf(ctx);
-  for (const model of data.models) {
-    expect(model.roles).toContain(角色);
-  }
-});
-
-bdd.thenStep('响应中存在来源为"{来源}"的命令', (ctx, 来源) => {
-  const data = bodyOf(ctx);
-  expect(data.some((cmd: any) => cmd.source === 来源)).toBe(true);
-});
-
-bdd.thenStep('响应中存在触发词为"{触发词}"的命令', (ctx, 触发词) => {
-  const data = bodyOf(ctx);
-  expect(data.some((cmd: any) => cmd.trigger === 触发词)).toBe(true);
-});
-
-bdd.thenStep('响应列表按"{字段}"升序排列', (ctx, 字段) => {
-  const data = bodyOf(ctx);
-  const values = data.map((item: any) => item[字段]);
-  expect(values).toEqual([...values].toSorted());
-});
-
-bdd.thenStep('响应中存在内置模板', (ctx) => {
-  const data = bodyOf(ctx);
-  expect(data.some((t: any) => t.is_builtin)).toBe(true);
 });
