@@ -183,6 +183,34 @@ describe('r364 models filter by provider availability', () => {
   });
 });
 
+// The optional role query is exposed by ModelListQuerySchema and consumed by the
+// web model selector; no spec req covers it yet, so this block locks the current
+// implementation behavior instead of a spec anchor.
+describe('models role query filter', () => {
+  it('role=chat returns only chat-capable models', async () => {
+    const { status, body } = await get('/v2/models?role=chat');
+    expect(status).toBe(200);
+    const list = body as { models: Array<{ id: string; roles: string[] }> };
+    expect(list.models.length).toBeGreaterThan(0);
+    for (const model of list.models) expect(model.roles).toContain('chat');
+    expect(list.models.some((m) => m.id === 'embed-known')).toBe(false);
+  });
+
+  it('role=embed returns only embed-capable models', async () => {
+    const { status, body } = await get('/v2/models?role=embed');
+    expect(status).toBe(200);
+    const list = body as { models: Array<{ id: string; roles: string[] }> };
+    expect(list.models.map((m) => m.id)).toEqual(['embed-known']);
+    for (const model of list.models) expect(model.roles).toContain('embed');
+  });
+
+  it('rejects a role outside the enum', async () => {
+    const { status, body } = await get('/v2/models?role=bogus');
+    expect(status).toBe(422);
+    expect((body as { errorCode?: string }).errorCode).toBe('SCHEMA_VALIDATION_FAILED');
+  });
+});
+
 describe('r474 models list surfaces the embedding capability block', () => {
   it('embed entry passes its embedding declaration through in ModelInfo', async () => {
     // covers: r474 — GET /v2/models ModelInfo MUST expose the catalog's
