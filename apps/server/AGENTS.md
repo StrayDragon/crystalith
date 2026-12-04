@@ -57,6 +57,16 @@ From repo root:
   `replaceUrlPath` / 路径提取写死 `url.indexOf("/", 11)`（偏移 11 假设 `http://` + host ≥4），
   host ≤3 字符（`x`/`ab`/`abc`）时 path 退化成完整 URL，**所有路由**稳定 404。仅影响怪异 host 的
   探针；真实流量不受影响。上游改按 scheme 计算后删本条
+- **macOS 本地 SQLite**：`bun:sqlite` 在 macOS 链接 Apple 系统 `/usr/lib/libsqlite3.dylib`
+  （带 `SQLITE_OMIT_LOAD_EXTENSION`），`db.loadExtension()` 必然失败，sqlite-vec 装不上
+  （上游 [oven-sh/bun#5756](https://github.com/oven-sh/bun/issues/5756)）。Linux/Windows 静态链接
+  Bun 自带 SQLite，扩展加载可用，故 CI（ubuntu-latest）看不到这条路径。`createDb` 在进程内首个
+  `new Database()` 前用 `Database.setCustomSQLite()` 切到可加载扩展的 SQLite，解析顺序
+  `CL_SQLITE_LIB_PATH` → `/opt/homebrew/opt/sqlite` → `/usr/local/opt/sqlite` → `brew --prefix sqlite`；
+  找不到时错误里带原始 load 原因与 `brew install sqlite` 提示（不再报 "extension not found"）。
+  `setCustomSQLite` 只在第一次打开 Database 前有效，所以该调用 MUST 留在 `createDb` 内，且 src/
+  不得出现 import 期 `new Database()`（新增此类站点须改走 preload）。恢复条件：上游让 macOS 也
+  静态链接自带 SQLite 后删本条并撤 `ensureCustomSqlite()`。发布包边界不变（根 `AGENTS.md`「Single Binary」）。
 
 ## Progress
 

@@ -64,6 +64,16 @@ describe('db: schema migration', () => {
 });
 
 describe('db: sqlite-vec virtual table', () => {
+  it('has vec0 actually loaded into the open connection', async () => {
+    // Regression guard for oven-sh/bun#5756: on macOS bun:sqlite defaults to
+    // Apple system SQLite (built with SQLITE_OMIT_LOAD_EXTENSION), so a silent
+    // fallback there is otherwise only visible as a confusing boot error.
+    // vec_version() is the cheapest proof the extension is really registered.
+    // `all` not `get`: bun:sqlite raw-SQL `.get()` returns array-shaped rows.
+    const [vec] = orm.all<{ v: string }>(sql`SELECT vec_version() AS v`);
+    expect(vec?.v).toMatch(/^v?\d+\.\d+\.\d+/u);
+  });
+
   it('inserts a notebook → source → chunk → vector and runs KNN search', async () => {
     const [nb] = orm.insert(notebooks).values({ name: 'Test Notebook' }).returning().all();
     const notebookId = nb.id;

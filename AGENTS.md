@@ -191,8 +191,9 @@ Bun 的编译产物不内嵌这类运行期解析（如 jsdom → css-tree 的 `
 **分发边界**：Release 矩阵仅 Linux x64/arm64（`just release` 逐平台冒烟，产物质量门禁；不发布
 RAG 残缺产物）。darwin 暂缓——Bun 在 macOS 链接 Apple 系统 SQLite，`loadExtension` 报
 "does not support dynamic extension loading"（上游 [oven-sh/bun#5756](https://github.com/oven-sh/bun/issues/5756)），
-编译产物上向量检索完全不可用；出路 `Database.setCustomSQLite()` 要求终端用户预装 sqlite 且路径
-脆弱，破坏「自包含」交付，故不采纳。win32 与 Linux 同为静态链接自带 SQLite，待 Windows 冒烟
+编译产物上向量检索完全不可用；`Database.setCustomSQLite()` 仅用于本地 dev/test 切到 Homebrew
+sqlite（见 `apps/server/AGENTS.md`），作为分发出路要求终端用户预装 sqlite 且路径脆弱，破坏
+「自包含」交付，故发布不采纳。win32 与 Linux 同为静态链接自带 SQLite，待 Windows 冒烟
 解锁。恢复条件 = 落纯 TS 向量检索降级路径（vec0 不可用时暴力扫描）。`native/vec0.*` 随包 +
 `CL_SQLITE_VEC_PATH` 回退机制 MUST 保留（Linux 必需；darwin codesign 步骤同样保留）。
 
