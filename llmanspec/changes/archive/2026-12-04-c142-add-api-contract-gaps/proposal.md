@@ -1,6 +1,9 @@
 ---
 depends_on: []
 title: 补齐 api-contract 审计发现的 3 处未规格化行为
+branch: sdd/c142-add-api-contract-gaps
+base_branch: main
+base_sha: a5953b315b307c4c9fc17709d9d54ddfb4b56639
 ---
 
 ## Why
@@ -15,4 +18,4 @@ title: 补齐 api-contract 审计发现的 3 处未规格化行为
 - `contract-surface.test.ts` 的 role 过滤用例补 `// covers: r500`。
 - 新增 templates CRUD 契约测试，锚 `// covers: r501`。
 - 新增 notebook templateId 套用契约测试，锚 `// covers: r502`。
-- 修正 `llmanspec/AGENTS.md` 的 frontmatter 字段表：0.12 起 `title` 为合法且必填字段。
+- 修正 `llmanspec/AGENTS.md` 的 frontmatter 字段表：0.7.5 起 `title` 为合法且必填字段。

@@ -37,36 +37,37 @@ rules, context, or conventions that AI agents should follow.
 
 > 下文规约锚点 `<capability> r<n>` = `llmanspec/specs/<capability>.feature` 中 `@req:r<n>` 句柄所在的 `规则:` 块；看全文用 `llman-sdd show <capability>`。
 
-### 合法字段集（规约 sdd-workflow r124 强制）
+### 合法字段集（规约 change-validation r64 强制）
 
-`llman-sdd validate` 对 frontmatter 做未知字段检测：只接受下表字段，其余（如 `status`、`title`、`priority`、`author`）报 **ERROR**。
+`llman-sdd validate` 对 frontmatter 做未知字段检测：只接受下表字段，其余（如 `status`、`priority`、`author`）报 **ERROR**。
 
 | 字段                 | 必填                    | 谁写入                                                              | 说明                                                                                                                                                               |
 | -------------------- | ----------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `depends_on`         | 是（CLI 骨架默认 `[]`） | agent                                                               | 依赖的其他 change id 列表                                                                                                                                          |
+| `title`              | 是（0.7.5 起非空）      | agent                                                               | change 的一句话标题；缺省或空串报 ERROR，正文不得重复该标题（change-validation r64 字段白名单；title 必填门见 r99）                                                  |
 | `blocks`             | 否                      | agent                                                               | 反向依赖（阻塞哪些 change）                                                                                                                                        |
 | `branch`             | 否                      | **CLI**（`change start`/`attach`）                                  | attach binding 的 feature 分支                                                                                                                                     |
 | `base_sha`           | 否                      | **CLI**                                                             | attach binding 的 base SHA（`baseSha` 别名已移除，出现即 ERROR）                                                                                                   |
-| `base_branch`        | 否                      | **CLI**（`change start`/`attach`，`attach --base <branch>` 可覆盖） | attach binding 的 fork 基准分支，仅用于 finalize/archive 合并目标解析（规约 sdd-workflow r111、r113）；缺键回退本地默认分支，MUST NOT 参与 diff/lock-gate 范围计算 |
-| `needs_specs_change` | 否（缺省 `true`）       | agent                                                               | `false` 时跳过「绑定分支是否改动 `llmanspec/specs/`」检查（规约 sdd-workflow r1）                                                                                  |
+| `base_branch`        | 否                      | **CLI**（`change start`/`attach`，`attach --base <branch>` 可覆盖） | attach binding 的 fork 基准分支，仅用于 archive 合并目标解析（合并目标序见 change-archive r15）；diff 范围按 change-inspection r46 以 merge-base(base_branch, branch) 计；缺键回退本地默认分支 |
+| `needs_specs_change` | 否（缺省 `true`）       | agent                                                               | `false` 时跳过「绑定分支是否改动 `llmanspec/specs/`」检查与归档前 harness 处理（change-branching r45 收口门；change-archive r81）                                   |
 
-> **生命周期阶段不是 frontmatter 字段**：它由 `determine_stage`（规约 sdd-workflow r93）实时从磁盘 artifacts 推断四档（Draft/Designed/Planned/Full），用 `llman-sdd show` / `llman-sdd list` 查看。`status` 字段已废弃——不要再写进 frontmatter，CLI 会拒绝。`checkpointed`/`checkpoint_sha`/`skip_specs_landing`/`rules_edit_acked`/`rules_touched`/`agent_acked` 已移除（出现即 ERROR）。锁定既有 `规则:` 块（`@req` 句柄规则）的改动为报告制（只出 WARNING，不阻断；规约 spec-format r135）。
+> **生命周期阶段不是 frontmatter 字段**：它由 `determine_stage`（规约 change-inspection r34）实时从磁盘 artifacts 推断四档（Draft/Designed/Planned/Full），用 `llman-sdd show` / `llman-sdd list` 查看。`status` 字段已废弃——不要再写进 frontmatter，CLI 会拒绝。`checkpointed`/`checkpoint_sha`/`skip_specs_landing`/`rules_edit_acked`/`rules_touched`/`agent_acked` 已移除（出现即 ERROR）。锁定既有 `规则:` 块的改动不经 validate 锁定通道，按 git 分支对比与 `review`/`change diff` 审视。
 
 ### 正文写作约束
 
 - **MUST NOT** 在正文复读 frontmatter 字段：frontmatter 已声明 `branch`/`depends_on` 等，正文就不要再贴同样信息的横幅或 `## Status` 段。
 - **MUST NOT** 把 `change_id` 当作 H1 重复（目录名已是 id）。正文 H1 用人类可读标题或省略。
 - 正文横幅留给**非元信息**：如「本草案不实现」「前置 change 是 X」「与 Y 案的区别」等叙事说明。
-- 生命周期阶段用 `llman-sdd show` / `llman-sdd list` 查看推断的 stage（规约 sdd-workflow r93），**不要**在正文写 status 段，也**不要**在 frontmatter 写 `status` 字段（已被 CLI 拒绝，见规约 sdd-workflow r124）。
+- 生命周期阶段用 `llman-sdd show` / `llman-sdd list` 查看推断的 stage（规约 change-inspection r34），**不要**在正文写 status 段，也**不要**在 frontmatter 写 `status` 字段（已被 CLI 拒绝，见规约 change-validation r64）。
 
 ## SDD 生命周期
 
-### 锁定规则（报告制，r135/S0）
+### 锁定规则（报告制）
 
 - 改/删既有 `规则:` 块只出 **WARNING**，不阻断 `validate` / `change archive` / `change diff`。
 - 报告按 `@req:<id>` 指明被改规则；控制点 = git 分支对比 + `llman-sdd review` / `change diff` 的报告浮现。
 
-### change archive 合并语义（r113/r142）
+### change archive 合并语义（change-archive r15；change-branching r45）
 
 - **合并目标**：`--into` > 绑定 `base_branch` > 本地默认分支。
 - **合并方式**：`--method` > 配置 `sdd.merge_method`，**squash 缺省**（feature diff + docs rename 收敛为目标分支单个 commit）；需保留 feature 多 commit 历史时在 `llmanspec/config.yaml` 显式设 `sdd.merge_method: ff`。

@@ -54,7 +54,7 @@ const apiDocs: OpenApiRoute[] = [
     method: 'post',
     summary: '创建笔记本；可带 templateId 预置会话与来源标签',
     tags: ['notebooks'],
-    request: { body: NotebookCreateSchema },
+    request: { body: NotebookCreateSchema, query: NotebookCreateQuerySchema },
     responses: {
       201: {
         description: '已创建的笔记本',
@@ -148,18 +148,21 @@ export const notebooksRouter = new Elysia({ prefix: '/v2' })
     async ({ body, query, set }) => {
       const templateId = query.templateId ?? null;
 
+      // Validate the template before creating the notebook: a 404 must not
+      // leave an orphan notebook behind (r502).
+      const template = templateId
+        ? await client().get(db().select().from(templates).where(eq(templates.id, templateId)))
+        : null;
+      if (templateId && !template) {
+        throw new NotFoundError(`Template ${templateId} not found`);
+      }
+
       const row = (await client().get(
         db().insert(notebooks).values({ name: body.name }).returning(),
       ))!;
 
       // Apply template: create sessions + tags from config (v1 service.py:36-46)
-      if (templateId) {
-        const template = (await client().get(
-          db().select().from(templates).where(eq(templates.id, templateId)),
-        ))!;
-        if (!template) {
-          throw new NotFoundError(`Template ${templateId} not found`);
-        }
+      if (template) {
         const config = (template.configJson ?? {}) as {
           sessionTitles?: string[];
           sourceTags?: string[];

@@ -346,3 +346,32 @@
       当 请求不带 notebook 过滤的扁平作用域列表路径（如 /v2/outputs、/v2/sources）
       那么 请求被统一错误 envelope 拒绝且不返回跨笔记本聚合列表
       而且 嵌套列表路径仅返回该笔记本自己的行
+  @req:r500
+  规则: Models list MUST honor the optional role filter
+    models 列表端点 MUST 接受可选 `role` 查询参数，取值 MUST 属内置模型角色枚举；给定该参数时 MUST 仅返回 roles 包含该角色的模型。未知角色取值 MUST 返回 422 SCHEMA_VALIDATION_FAILED，MUST NOT 静默忽略或返回空列表。
+
+    场景: models-list-filters-by-role
+      假如 模型目录含 chat、embed 与同时具备两种角色的模型
+      当 分别请求 GET /v2/models?role=chat 与 GET /v2/models?role=embed
+      那么 每个响应仅含 roles 包含所请求角色的模型
+      而且 多角色模型在两种过滤下都出现
+      而且 请求 GET /v2/models?role=bogus 返回 422 SCHEMA_VALIDATION_FAILED
+  @req:r501
+  规则: Generation templates MUST be CRUD-managed with a stable shape
+    系统 MUST 提供 generation template 的 CRUD：列表、创建、按 id 获取、更新、删除。模板对象 MUST 携带 id、name、configJson、isBuiltin 与 createdAt；创建 MUST 返回 201，删除 MUST 返回 204；不存在 id MUST 返回 NOT_FOUND；内置模板的更新与删除 MUST 返回 CONFLICT。
+
+    场景: templates-crud-round-trip
+      假如 系统已启动且模板存储可用
+      当 依次创建模板、按 id 获取、更新、列出并删除
+      那么 创建返回 201 且对象含 id/name/configJson/isBuiltin/createdAt
+      而且 更新后按 id 获取反映新值、列表包含该模板、删除返回 204、再获取返回 404
+  @req:r502
+  规则: Notebook creation MUST apply a template when templateId is supplied
+    POST /v2/notebooks MUST 接受可选 `templateId` 查询参数：命中模板时 MUST 按模板 `configJson` 的 `sessionTitles` 创建会话、按 `sourceTags` 创建来源标签；模板不存在时 MUST 返回 NOT_FOUND envelope 且 MUST NOT 创建笔记本；非法 `templateId` 形态 MUST 返回 422 SCHEMA_VALIDATION_FAILED。
+
+    场景: notebook-create-applies-template
+      假如 已存在 configJson 含 sessionTitles 与 sourceTags 的模板
+      当 携带 templateId 创建笔记本
+      那么 新笔记本已按模板创建对应会话与来源标签
+      而且 未知 templateId 返回 404 NOT_FOUND 且不创建笔记本
+      而且 非法 templateId 形态返回 422 SCHEMA_VALIDATION_FAILED
