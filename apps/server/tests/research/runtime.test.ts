@@ -1,4 +1,4 @@
-// covers: r54/r55/r57/r60/r61/r63/r65/r67/r70/r72/r74/r75/r77/r426/r429（deep-research-runtime）——Run 创建与 notebook 作用域列表、来源/外网开关默认与拒绝、convert 笔记/来源、活态 prune 与保护节点拒绝、approve_branch fork+merge、节点 PATCH、节点 chat 提案不改图、revisions 快照恢复与 cancel、completed 只读返回 RESEARCH_INVALID_STATE。
+// covers: r54/r55/r57/r60/r61/r63/r65/r67/r69/r70/r72/r74/r75/r77/r426/r429（deep-research-runtime）——Run 创建与 notebook 作用域列表、来源/外网开关默认与拒绝、convert 笔记/来源、活态 prune 与保护节点拒绝、approve_branch fork+merge、节点 PATCH、节点 chat 提案不改图、revisions 快照恢复与 cancel、completed 只读返回 RESEARCH_INVALID_STATE、节点预算耗尽返回 RESEARCH_BUDGET。r69 仅覆盖保护节点拒绝，闭包语义见 prune-closure.test.ts。
 // Deep Research runtime (c76) — create/validation/status/prune/convert tests.
 import { afterAll, beforeAll, describe, expect, it, mock } from 'bun:test';
 
@@ -956,5 +956,51 @@ describe('research runtime', () => {
     );
     const listed = (await list.json()) as { items: Array<{ id: string }> };
     expect(listed.items.some((r) => r.id === rev.id)).toBe(true);
+  });
+});
+
+describe('r67 research error envelope covers RESEARCH_BUDGET', () => {
+  it('fork rejects with RESEARCH_BUDGET when node budget is exhausted', async () => {
+    const created = await app.handle(
+      new Request(`${BASE}/v2/notebooks/${notebookId}/research`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          topic: 'budget exhausted',
+          useNotebookSources: true,
+          sourceIds: [sourceId],
+          allowWeb: false,
+          depth: 'shallow',
+        }),
+      }),
+    );
+    expect(created.status).toBe(201);
+    const run = (await created.json()) as { id: number; maxNodes: number };
+    await waitForStatus(run.id, ['running', 'awaiting_confirm', 'completed']);
+
+    const nodes = Array.from({ length: run.maxNodes }, (_, index) => ({
+      id: `node_budget_${index}`,
+      title: `n${index}`,
+      conclusionStatus: 'partial',
+    }));
+    getOrm()
+      .update(researchRuns)
+      .set({ graph: { nodes, edges: [] }, status: 'awaiting_confirm', confirmKind: 'budget' })
+      .where(eq(researchRuns.id, run.id))
+      .run();
+
+    const fork = await app.handle(
+      new Request(
+        `${BASE}/v2/notebooks/${notebookId}/research/${run.id}/nodes/node_budget_0/fork`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ hint: 'more' }),
+        },
+      ),
+    );
+    expect(fork.status).toBe(409);
+    const body = (await fork.json()) as { errorCode?: string };
+    expect(body.errorCode).toBe('RESEARCH_BUDGET');
   });
 });

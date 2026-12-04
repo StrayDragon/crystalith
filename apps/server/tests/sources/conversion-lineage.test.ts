@@ -182,6 +182,8 @@ describe('r281: conversion does not mark ready when embedding fails', () => {
       const { lines } = await captureErrorLogs(async () => {
         const res = await postQaToSource(readySourceId);
         expect(res.status).toBe(500);
+        const errorBody = (await res.json()) as { errorCode?: string };
+        expect(errorBody.errorCode).toBe('INTERNAL_ERROR');
         await new Promise((r) => setTimeout(r, 5));
 
         // The most recent qa-converted source row must be failed, never ready.
@@ -207,6 +209,8 @@ describe('r281: conversion does not mark ready when embedding fails', () => {
       const { lines } = await captureErrorLogs(async () => {
         const res = await postSessionConvertToSource();
         expect(res.status).toBe(500);
+        const errorBody = (await res.json()) as { errorCode?: string };
+        expect(errorBody.errorCode).toBe('INTERNAL_ERROR');
         await new Promise((r) => setTimeout(r, 5));
 
         const rows = db()

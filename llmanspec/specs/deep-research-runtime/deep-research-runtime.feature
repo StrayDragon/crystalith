@@ -122,7 +122,7 @@
     深研 HTTP 错误 MUST 走 AppHttpError/ErrorEnvelope；除既有通用 ErrorCode 外 MUST 仅新增 RESEARCH_INVALID_STATE 与 RESEARCH_BUDGET；MUST NOT 另建一整套 research-only error 命名空间。
 
     场景: research-errors-use-app-envelope
-      假如 客户端对已 completed 的 Run 调用 prune 或触发搜索预算错误
+      假如 客户端对已 completed 的 Run 调用 prune，或在节点/搜索预算耗尽时发起扩展
       当 服务端返回深研相关错误
       那么 响应走 AppHttpError/ErrorEnvelope 且码为 RESEARCH_INVALID_STATE 或 RESEARCH_BUDGET
       而且 不存在另一套 research-only 错误命名空间

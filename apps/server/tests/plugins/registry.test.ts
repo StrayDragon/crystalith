@@ -1,4 +1,4 @@
-// covers: r331/r335/r7/r11/r16/r17/r496（architecture-plugin-and-agent + parser-plugins）
+// covers: r331/r335/r11/r16/r17/r496（architecture-plugin-and-agent + parser-plugins）
 // ——registry 策略/装载语义、提取器实现注册与结构化错误。
 import { describe, expect, it, test } from 'bun:test';
 import { afterAll, beforeAll } from 'bun:test';

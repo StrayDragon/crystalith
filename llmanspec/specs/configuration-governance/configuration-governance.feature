@@ -58,6 +58,5 @@
 
     场景: distribution-resolution-without-repo-assumptions
       假如 在隔离的数据目录与配置环境下启动
-      当 调用 resolveMigrationsFolder/resolveSqliteVecNativePath/resolveWebDistRoot
+      当 解析迁移目录、sqlite-vec 原生扩展路径与静态资源根
       那么 迁移目录按三级候选解析、sqlite-vec native 缺席优雅降级不抛错、web-dist 缺席允许 headless（返回 null 或可用根）
-

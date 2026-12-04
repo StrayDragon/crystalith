@@ -23,7 +23,7 @@
       而且 meta（若存在）为 JSON object 且未知 kind 不破坏其余命令可用性
   @req:r384
   规则: custom-prompt-preset-appears-and-reflects-enabled-state
-    prompt preset 命令 MUST 以 `trigger="/prompt:<preset>"` 表达可插入的触发串，且命令对象 MUST 提供 `kind="prompt_preset"` 与启用状态。用户创建自定义 preset `demo` 且 `enabled=false` 后，`GET /v2/commands` SHALL 包含 `trigger="/prompt:demo"`、`source="custom"` 且 `enabled=false` 的条目。
+    prompt preset 命令 MUST 以 `trigger` 表达可插入的触发串（`/prompt:` + preset 名），且命令对象 MUST 提供 `kind`（`prompt_preset`）与启用状态。用户创建自定义 preset `demo` 且禁用后，`GET /v2/commands` SHALL 包含 trigger 为 `/prompt:demo`、source 为 `custom`、enabled 为 `false` 的条目。
 
     场景: builtin-prompt-preset-appears-in-commands-list
       假如 已启动应用

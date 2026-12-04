@@ -59,9 +59,10 @@ export function envValue(key: string): string | undefined {
   return process.env[key] ?? envOverlay()[key];
 }
 
-/** Drop the cached .env overlay (tests / config hot-reload). */
+/** Drop the cached .env overlay and config path memo (tests / config hot-reload). */
 export function resetEnvOverlay(): void {
   _envOverlay = null;
+  _configPath = null;
 }
 
 function getConfigPath(): string {

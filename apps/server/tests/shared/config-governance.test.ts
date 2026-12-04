@@ -12,11 +12,12 @@
 //
 // Self-contained: env mutations are restored in afterEach (isolation discipline).
 import { afterEach, describe, expect, it } from 'bun:test';
-import { writeFileSync, rmSync, mkdtempSync } from 'node:fs';
+import { existsSync, writeFileSync, rmSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { resolveMigrationsFolder, resolveSqliteVecNativePath } from '../../src/db/index.ts';
+import { configPath } from '../../src/shared/config-env.ts';
 import {
   loadConfig,
   resetConfig,
@@ -116,6 +117,37 @@ describe('r37 configuration is deterministic', () => {
 });
 
 describe('r38 compiled distribution config resolution', () => {
+  it('configPath honors CL_CONFIG_PATH and re-resolves after env reset', () => {
+    const previous = process.env.CL_CONFIG_PATH;
+    process.env.CL_CONFIG_PATH = '/tmp/a.yaml';
+    try {
+      expect(configPath()).toBe('/tmp/a.yaml');
+      process.env.CL_CONFIG_PATH = '/tmp/b.yaml';
+      resetEnvOverlay();
+      expect(configPath()).toBe('/tmp/b.yaml');
+      resetConfig();
+      expect(configPath()).toBe('/tmp/b.yaml');
+    } finally {
+      if (previous === undefined) delete process.env.CL_CONFIG_PATH;
+      else process.env.CL_CONFIG_PATH = previous;
+      resetEnvOverlay();
+    }
+  });
+
+  it('resolveSqliteVecNativePath honors CL_SQLITE_VEC_PATH when the file exists', () => {
+    const vecPath = join(tmpdir(), `vec0-${process.pid}.so`);
+    writeFileSync(vecPath, '');
+    const previous = process.env.CL_SQLITE_VEC_PATH;
+    process.env.CL_SQLITE_VEC_PATH = vecPath;
+    try {
+      expect(resolveSqliteVecNativePath()).toBe(vecPath);
+    } finally {
+      if (previous === undefined) delete process.env.CL_SQLITE_VEC_PATH;
+      else process.env.CL_SQLITE_VEC_PATH = previous;
+      rmSync(vecPath, { force: true });
+    }
+  });
+
   it('resolveMigrationsFolder finds the drizzle dir (source-tree layout)', () => {
     const folder = resolveMigrationsFolder();
     expect(folder).toContain('drizzle');
@@ -124,7 +156,7 @@ describe('r38 compiled distribution config resolution', () => {
   it('resolveSqliteVecNativePath degrades gracefully (null or an existing candidate)', () => {
     // No native/ dir beside the "executable" in tests — must not throw.
     const result = resolveSqliteVecNativePath();
-    expect(result === null || typeof result === 'string').toBe(true);
+    expect(result === null || existsSync(result)).toBe(true);
   });
 
   it('resolveWebDistRoot returns null without CL_WEB_DIST or a web/dist dir (headless OK)', () => {

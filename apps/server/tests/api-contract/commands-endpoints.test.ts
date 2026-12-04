@@ -28,6 +28,7 @@ beforeAll(() => {
 });
 afterAll(teardownIntegrationEnv);
 
+/** GET /v2/commands — 命令面板条目（builtin preset、custom preset 与 nav）。 */
 async function getCommands(): Promise<Array<Record<string, unknown>>> {
   const res = await app.handle(new Request(`${BASE}/v2/commands`));
   expect(res.status).toBe(200);
@@ -55,6 +56,26 @@ describe('r384 built-in /prompt:stats command is present', () => {
     const stats = commands.find((c) => c.trigger === '/prompt:stats');
     expect(stats).toBeTruthy();
     expect(stats!.source).toBe('builtin');
+  });
+});
+
+describe('r384 custom prompt preset reflects its enabled state', () => {
+  it('lists a disabled custom preset with source=custom', async () => {
+    const created = await app.handle(
+      new Request(`${BASE}/v2/prompt-presets`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ trigger: 'demo', systemPrompt: 'demo prompt', enabled: false }),
+      }),
+    );
+    expect(created.status).toBe(201);
+
+    const commands = await getCommands();
+    const demo = commands.find((c) => c.trigger === '/prompt:demo');
+    expect(demo).toBeTruthy();
+    expect(demo!.kind).toBe('prompt_preset');
+    expect(demo!.source).toBe('custom');
+    expect(demo!.enabled).toBe(false);
   });
 });
 
