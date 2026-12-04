@@ -1,7 +1,5 @@
 # language: zh-CN
-# capability: parser-plugins
 # purpose: 定义 parser 插件的宿主契约：实现由插件提供、装载与清单、选择与 415 诊断、以及官方 docx 参考插件。使上传摄取在 core-only 与官方插件套件下可预测、可诊断。
-# scope: apps/server/src/plugins
 
 功能: parser-plugins
 

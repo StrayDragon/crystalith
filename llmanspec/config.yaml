@@ -11,3 +11,4 @@ change_id:
 # 项目 BDD 执行入口；runner（apps/server/tests/bdd/）自 c111 起支持 规则: 块嵌套场景。
 specs:
   check_command: 'bun test apps/server/tests/bdd/run.test.ts'
+  check_dangling_bdd_command: 'bun scripts/check-bdd-dangling.ts'

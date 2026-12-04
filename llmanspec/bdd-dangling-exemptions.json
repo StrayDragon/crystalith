@@ -1,0 +1,94 @@
+{
+  "笔记本中无来源": {
+    "reason": "无来源前置条件当前无 feature 引用；保留为来源域词汇",
+    "seam": "补无来源场景后删除本登记"
+  },
+  "发送 POST 请求\"{路径}\"，内容为：": {
+    "reason": "通用 HTTP 步骤当前无 feature 引用；保留为跨域复用词汇",
+    "seam": "出现引用后删除本登记"
+  },
+  "发送 PATCH 请求\"{路径}\"，内容为：": {
+    "reason": "通用 HTTP 步骤当前无 feature 引用；保留为跨域复用词汇",
+    "seam": "出现引用后删除本登记"
+  },
+  "发送 DELETE 请求\"{路径}\"": {
+    "reason": "通用 HTTP 步骤当前无 feature 引用；保留为跨域复用词汇",
+    "seam": "出现引用后删除本登记"
+  },
+  "请求笔记本\"{名称}\"的详情": {
+    "reason": "笔记本详情步骤当前无 feature 引用；/v2/notebooks/:id 路由仍存在",
+    "seam": "补详情场景后删除本登记"
+  },
+  "请求模型列表": {
+    "reason": "c73 删除了 v1 契约移植的 models/commands feature；/v2/models、/v2/commands 路由仍存在，保留定义以便恢复覆盖",
+    "seam": "恢复 models/commands feature 覆盖后删除本登记"
+  },
+  "按角色\"{角色}\"筛选模型": {
+    "reason": "c73 删除了 v1 契约移植的 models/commands feature；/v2/models、/v2/commands 路由仍存在，保留定义以便恢复覆盖",
+    "seam": "恢复 models/commands feature 覆盖后删除本登记"
+  },
+  "已知一个模型标识": {
+    "reason": "c73 删除了 v1 契约移植的 models/commands feature；/v2/models、/v2/commands 路由仍存在，保留定义以便恢复覆盖",
+    "seam": "恢复 models/commands feature 覆盖后删除本登记"
+  },
+  "请求该模型详情": {
+    "reason": "c73 删除了 v1 契约移植的 models/commands feature；/v2/models、/v2/commands 路由仍存在，保留定义以便恢复覆盖",
+    "seam": "恢复 models/commands feature 覆盖后删除本登记"
+  },
+  "请求不存在的模型\"{模型id}\"": {
+    "reason": "c73 删除了 v1 契约移植的 models/commands feature；/v2/models、/v2/commands 路由仍存在，保留定义以便恢复覆盖",
+    "seam": "恢复 models/commands feature 覆盖后删除本登记"
+  },
+  "请求命令列表": {
+    "reason": "c73 删除了 v1 契约移植的 models/commands feature；/v2/models、/v2/commands 路由仍存在，保留定义以便恢复覆盖",
+    "seam": "恢复 models/commands feature 覆盖后删除本登记"
+  },
+  "响应中\"{字段}\"的值为{期望值:d}": {
+    "reason": "整数形态断言未被引用；字符串形态已被引用",
+    "seam": "出现引用后删除本登记"
+  },
+  "响应中\"{字段}\"为真": {
+    "reason": "通用断言词汇当前无 feature 引用；保留为跨域复用词汇",
+    "seam": "出现引用后删除本登记"
+  },
+  "响应中\"{字段}\"为假": {
+    "reason": "通用断言词汇当前无 feature 引用；保留为跨域复用词汇",
+    "seam": "出现引用后删除本登记"
+  },
+  "响应错误码为\"{错误码}\"": {
+    "reason": "通用断言词汇当前无 feature 引用；保留为跨域复用词汇",
+    "seam": "出现引用后删除本登记"
+  },
+  "响应中\"{字段}\"包含\"{子串}\"": {
+    "reason": "通用断言词汇当前无 feature 引用；保留为跨域复用词汇",
+    "seam": "出现引用后删除本登记"
+  },
+  "响应中\"{字段}\"为空列表": {
+    "reason": "通用断言词汇当前无 feature 引用；保留为跨域复用词汇",
+    "seam": "出现引用后删除本登记"
+  },
+  "响应中\"{字段}\"为列表": {
+    "reason": "通用断言词汇当前无 feature 引用；保留为跨域复用词汇",
+    "seam": "出现引用后删除本登记"
+  },
+  "所有模型均包含角色\"{角色}\"": {
+    "reason": "c73 删除了 v1 契约移植的 models/commands feature；/v2/models、/v2/commands 路由仍存在，保留定义以便恢复覆盖",
+    "seam": "恢复 models/commands feature 覆盖后删除本登记"
+  },
+  "响应中存在来源为\"{来源}\"的命令": {
+    "reason": "c73 删除了 v1 契约移植的 models/commands feature；/v2/models、/v2/commands 路由仍存在，保留定义以便恢复覆盖",
+    "seam": "恢复 models/commands feature 覆盖后删除本登记"
+  },
+  "响应中存在触发词为\"{触发词}\"的命令": {
+    "reason": "c73 删除了 v1 契约移植的 models/commands feature；/v2/models、/v2/commands 路由仍存在，保留定义以便恢复覆盖",
+    "seam": "恢复 models/commands feature 覆盖后删除本登记"
+  },
+  "响应列表按\"{字段}\"升序排列": {
+    "reason": "通用断言词汇当前无 feature 引用；保留为跨域复用词汇",
+    "seam": "出现引用后删除本登记"
+  },
+  "响应中存在内置模板": {
+    "reason": "c73 删除了 v1 契约移植的 models/commands feature；/v2/models、/v2/commands 路由仍存在，保留定义以便恢复覆盖",
+    "seam": "恢复 models/commands feature 覆盖后删除本登记"
+  }
+}

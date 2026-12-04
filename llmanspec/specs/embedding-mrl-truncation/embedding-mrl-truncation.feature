@@ -1,5 +1,4 @@
 # language: zh-CN
-# capability: embedding-mrl-truncation
 # purpose: 定义 MRL（套娃）截断的可选启用行为：配置开关与合法域、截断必再归一化、网关参数优先与客户端兜底双路径、eval 基准先行的启用门槛。声明与透出在 embedding-runtime（r474），重建与维度守卫沿用 embedding-index-ops / r478 语义。
 
 功能: embedding-mrl-truncation

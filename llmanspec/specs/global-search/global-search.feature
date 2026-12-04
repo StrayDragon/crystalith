@@ -1,5 +1,4 @@
 # language: zh-CN
-# capability: global-search
 # purpose: 定义跨笔记本/笔记本内两档范围的知识库搜索产品面：固定 hybrid 的搜索服务与单端点 API、索引对象泛化（产出自动入索引且既有引用语义零变化）、中文关键词召回质量、索引不可用期的降级语义与性能预算。
 
 功能: global-search
