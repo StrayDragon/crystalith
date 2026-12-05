@@ -159,9 +159,9 @@ check-bun:
     @command -v bun >/dev/null || (echo "bun not found on PATH" >&2; exit 1)
 
 # 全部静态检查聚合：typecheck/lint/format + 生成物/环境/i18n/provider 漂移
-# + spec 双门禁（check-spec-test-paths / check-spec-covers）+ fallow 架构环。
+# + spec 双门禁（check-spec-test-paths / check-spec-covers）+ 出站 fetch 门禁（check-outbound-fetch）+ fallow 架构环。
 # CI（ci.yml check job）与 qa 共用此入口——新增静态门禁只改这里，不动 ci.yml。
-check-static: check check-env-examples check-app-schema check-i18n-keys check-spec-test-paths check-spec-covers check-provider-deps audit-fallow-arch
+check-static: check check-env-examples check-app-schema check-i18n-keys check-spec-test-paths check-spec-covers check-outbound-fetch check-provider-deps audit-fallow-arch
 
 # Primary PR gate: 静态聚合（check-static）+ fallow changed-file audit
 # (dead code/complexity/dupe/CSS 新增问题), server+shared unit/integration,
@@ -251,6 +251,10 @@ check-spec-test-paths:
 # 有场景的 @req 必须有 covers 锚或豁免登记（spec-coverage-exemptions.json）
 check-spec-covers:
     bun scripts/check-spec-covers.ts
+
+# 非 LLM 出站 HTTP 禁止裸 fetch（走 outboundFetch，豁免见脚本头）
+check-outbound-fetch:
+    bun scripts/check-outbound-fetch.ts
 
 # Check provider registry sdk packages are declared in apps/server deps
 check-provider-deps:

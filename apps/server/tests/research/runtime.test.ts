@@ -30,6 +30,7 @@ installAiMock({ text: 'mocked research chat' });
 seedChatModel();
 
 import { notebooks, outputs, researchRuns, sources } from '../../src/db/schema.ts';
+import { drainResearchWorkUnits } from '../../src/features/research/run-loop.ts';
 import { createApp } from '../../src/server.ts';
 
 const BASE = 'http://test.local';
@@ -1002,5 +1003,34 @@ describe('r67 research error envelope covers RESEARCH_BUDGET', () => {
     expect(fork.status).toBe(409);
     const body = (await fork.json()) as { errorCode?: string };
     expect(body.errorCode).toBe('RESEARCH_BUDGET');
+  });
+});
+
+describe('r67 search budget exhaustion surfaces RESEARCH_BUDGET', () => {
+  it('drainResearchWorkUnits rejects when searchesUsed reaches maxSearches', async () => {
+    // 直接造 fixture：不走 HTTP 建 run，避免后台 runLoop 与本用例竞态。
+    const run = getOrm()
+      .insert(researchRuns)
+      .values({
+        notebookId,
+        topic: 'search budget exhausted',
+        status: 'running',
+        allowWeb: true,
+        maxSearches: 2,
+        maxNodes: 6,
+        maxPageFetches: 2,
+        searchesUsed: 2,
+        graph: {
+          nodes: [{ id: 'branch_budget', title: 'Q', conclusionStatus: 'pending' }],
+          edges: [],
+        },
+      })
+      .returning()
+      .get();
+
+    const abort = new AbortController();
+    await expect(drainResearchWorkUnits(run.id, abort.signal)).rejects.toMatchObject({
+      code: 'RESEARCH_BUDGET',
+    });
   });
 });

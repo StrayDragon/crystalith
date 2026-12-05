@@ -34,16 +34,25 @@ function getDbPath(): string {
 // In a compiled binary `import.meta.url` points into Bun's virtual FS, so the
 // source-relative candidate misses and the release layout wins. Each candidate
 // must contain `meta/_journal.json` to count.
-export function resolveMigrationsFolder(): string | null {
-  const candidates = [
+/** 三级候选：源码树 → 二进制旁 → CWD（顺序即优先级）。 */
+export function migrationsCandidates(): Array<string | null> {
+  return [
     import.meta.dirname ? join(import.meta.dirname, '..', '..', 'drizzle') : null,
     join(dirname(process.execPath), 'drizzle'),
     join(process.cwd(), 'drizzle'),
   ];
+}
+
+/** 返回首个含 `meta/_journal.json` 的候选目录，无则 null。 */
+export function pickExistingMigrationsFolder(candidates: Array<string | null>): string | null {
   for (const candidate of candidates) {
     if (candidate && existsSync(join(candidate, 'meta', '_journal.json'))) return candidate;
   }
   return null;
+}
+
+export function resolveMigrationsFolder(): string | null {
+  return pickExistingMigrationsFolder(migrationsCandidates());
 }
 
 const MIGRATIONS_FOLDER = resolveMigrationsFolder();

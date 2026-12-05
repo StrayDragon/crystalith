@@ -50,7 +50,7 @@ From repo root:
 - AsyncAPI（`asyncapi.ts`）SSE 通道/事件描述同样用中文业务说明，与上条同一文风
 - AI: AI SDK v7 first（`generateText`/`streamText`/`ToolLoopAgent`/`Output`）；其它编排框架须在 SDD design 论证后引入，且不得另立 ResearchRun 平行过程态
 - Config: `config/app.yaml`；API keys 走 `CL_*` env 或 gitignored `.env`（see `config/AGENTS.md`；legacy `config/secret.env` 机制已移除，加载即抛错）
-- **Outbound HTTP (non-LLM)**: use `shared/net/outbound-fetch.ts` (`outboundFetch`) — or helpers that wrap it (`fetchWithRedirectGuard`). Do **not** bare-`fetch` search / URL fetch / web extractors. AI SDK providers stay direct unless a future per-provider proxy lands. Global switch: `proxy_settings` in `config/app.yaml`.
+- **Outbound HTTP (non-LLM)**: use `shared/net/outbound-fetch.ts` (`outboundFetch`) — or helpers that wrap it (`fetchWithRedirectGuard`). Do **not** bare-`fetch` search / URL fetch / web extractors. AI SDK providers stay direct unless a future per-provider proxy lands. Global switch: `proxy_settings` in `config/app.yaml`. 门禁：`scripts/check-outbound-fetch.ts`（`just check-static` 内），豁免仅 `outbound-fetch.ts` 本体与 `slides-availability.ts` 本地 sidecar 探测。
 - Research prune closure（`collectResearchPruneClosure` / product B）须与 Web Lab `research-lab/model/pruneClosure.collectPruneClosure` 同步；规格见 `llmanspec/specs/deep-research-runtime`（r69 剪枝语义）
 - **探针脚本基址**：用 `app.handle(new Request(…))` 写临时探针时基址 MUST 用
   `http://test.local`（或任何 host ≥4 字符的域名，与集成测试基址一致）。Elysia 1.4.x 的

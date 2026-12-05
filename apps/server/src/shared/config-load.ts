@@ -91,14 +91,16 @@ export function config(): AppConfig {
 /** Force a reload (tests / config hot-reload). */
 export function resetConfig(cfg: AppConfig | null = null): void {
   _config = cfg;
-  _explicitlySet = true;
+  _explicitlySet = cfg !== null;
   resetEnvOverlay();
 }
 
 /**
- * True once a test has resetConfig'd its own fixture. Integration setup uses
- * this to keep unseeded test files hermetic: without it they would inherit
- * the REAL app.yaml (e.g. its embedding dims) depending on runner CWD.
+ * True while a test fixture config is installed (resetConfig with a non-null
+ * cfg). Integration setup uses this to keep unseeded test files hermetic:
+ * without it they would inherit the REAL app.yaml (e.g. its embedding dims)
+ * depending on runner CWD. Follows the current config rather than "ever set",
+ * so resetConfig(null) releases the flag and serial runs stay isolated.
  */
 let _explicitlySet = false;
 export function configExplicitlySet(): boolean {

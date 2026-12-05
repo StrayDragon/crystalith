@@ -12,11 +12,16 @@
 //
 // Self-contained: env mutations are restored in afterEach (isolation discipline).
 import { afterEach, describe, expect, it } from 'bun:test';
-import { existsSync, writeFileSync, rmSync, mkdtempSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync, rmSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
-import { resolveMigrationsFolder, resolveSqliteVecNativePath } from '../../src/db/index.ts';
+import {
+  migrationsCandidates,
+  pickExistingMigrationsFolder,
+  resolveMigrationsFolder,
+  resolveSqliteVecNativePath,
+} from '../../src/db/index.ts';
 import { configPath } from '../../src/shared/config-env.ts';
 import {
   loadConfig,
@@ -151,6 +156,35 @@ describe('r38 compiled distribution config resolution', () => {
   it('resolveMigrationsFolder finds the drizzle dir (source-tree layout)', () => {
     const folder = resolveMigrationsFolder();
     expect(folder).toContain('drizzle');
+  });
+
+  it('migrationsCandidates keeps source-tree → exec-adjacent → CWD order', () => {
+    const candidates = migrationsCandidates();
+    expect(candidates).toHaveLength(3);
+    expect(candidates[0]?.endsWith(join('apps', 'server', 'drizzle'))).toBe(true);
+    expect(candidates[1]?.startsWith(dirname(process.execPath))).toBe(true);
+    expect(candidates[2]).toBe(join(process.cwd(), 'drizzle'));
+  });
+
+  it('pickExistingMigrationsFolder picks the first existing candidate across all three tiers', () => {
+    const root = mkdtempSync(join(tmpdir(), 'mig-tiers-'));
+    const makeTier = (name: string) => {
+      const dir = join(root, name, 'drizzle');
+      mkdirSync(join(dir, 'meta'), { recursive: true });
+      writeFileSync(join(dir, 'meta', '_journal.json'), '{"entries":[]}');
+      return dir;
+    };
+    const sourceTree = makeTier('source');
+    const execAdjacent = makeTier('exec');
+    const cwd = makeTier('cwd');
+    try {
+      expect(pickExistingMigrationsFolder([sourceTree, execAdjacent, cwd])).toBe(sourceTree);
+      expect(pickExistingMigrationsFolder([null, execAdjacent, cwd])).toBe(execAdjacent);
+      expect(pickExistingMigrationsFolder([null, null, cwd])).toBe(cwd);
+      expect(pickExistingMigrationsFolder([null, null, join(root, 'absent')])).toBeNull();
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it('resolveSqliteVecNativePath degrades gracefully (null or an existing candidate)', () => {
