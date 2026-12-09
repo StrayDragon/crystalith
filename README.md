@@ -11,7 +11,7 @@
 
 **自托管的 AI 知识笔记本 — 资料喂进去，理解留得下。**
 
-[核心特性](#核心特性) · [快速开始](#快速开始) · [部署](#部署) · [插件](docs/plugins.md) · [Roadmap](docs/ROADMAP.md)
+[核心特性](#核心特性) · [快速开始](#快速开始) · [部署](#部署) · [插件](docs/plugins.md)
 
 </div>
 
@@ -60,8 +60,8 @@ Crystalith 是一个本地优先的笔记本研究和提炼应用：每个笔记
 | **Studio 结构化输出** | briefing / guide / flashcard / mindmap / quiz / timeline 六类交互式输出，支持跨类型转换与 PDF / PPTX 导出                         |
 | **Deep Research**     | ResearchRun 任务图 + SSE 实时进度 + 预算控制，逐支路取证后综合成带引用的研究报告（Research Lab）                                  |
 | **模型自由**          | Provider 白名单注册表：OpenAI / Anthropic / Google / DeepSeek / 任意 OpenAI 兼容网关；聊天、轻量、嵌入模型可分别指定              |
-| **插件**              | npm 分发（`@crystalith-plugin/*`）：安装 = 加依赖 + 重启；v1 开放 `extractor` 类型，[作者指引](docs/plugins.md)                   |
-| **隐私与自托管**      | 本地 SQLite 单文件、出站代理统一管控、可选 Bearer API 认证、无遥测                                                                |
+| **插件**              | npm 分发（`@crystalith-plugin/*`）：安装 = 加依赖 + 重启；插件开放 `extractor` 类型，[作者指引](docs/plugins.md)                  |
+| **隐私与自托管**      | 本地 SQLite 单文件、出站代理统一管控、无遥测                                                                                      |
 
 ## 快速开始
 
@@ -119,7 +119,7 @@ CL_CHAT_MODEL=… CL_CHAT_API_BASE=… ./crystalith-server   # :8032，API + Web
 - 目录里没有 `web/dist/` 时即**纯 API 模式**（headless）：适合裸 CLI / TUI / 第三方 client 直接对接 HTTP API，类型从 `/openapi.json` 衍生。
 - 版本号来自发布 tag，注入 `/health` 与 OpenAPI 文档。
 - **Slidev 幻灯片**：server 自动探测预览进程（`slides_preview.base_url`，默认 `http://127.0.0.1:3030`，env `CL_SLIDEV_BASE_URL` 覆盖）；不可达时 Studio 生成入口自动移除 SLIDES 选项，原因与恢复提示见「诊断」面板。需要幻灯片能力时，把 base_url 指向任一可达的 Slidev 实例即可。
-- 当前发布目标：**Linux x64 / arm64**（由 tag 驱动的 Release 工作流原生构建并逐平台冒烟，推送 `v*.*.*` tag 即自动发版）。macOS / Windows 产物暂缓：Bun 编译产物在 macOS 链接的 Apple SQLite 禁用扩展加载，向量检索不可用（见 [AGENTS.md](AGENTS.md) 架构决策「Single Binary」）；Windows 待排查。
+- 当前发布目标：**Linux x64 / arm64**（由 tag 驱动的 Release 工作流原生构建并逐平台冒烟，推送 `v*.*.*` tag 即自动发版）。macOS / Windows 产物暂缓：Bun 编译产物在 macOS 链接的 Apple SQLite 禁用扩展加载，向量检索不可用（见 [AGENTS.md](AGENTS.md) 的「Distribution」）；Windows 待排查。
 
 **从源码运行**：`bun run build`（前端）+ `just build-binary`（编译二进制），运行方式同上。
 
@@ -132,14 +132,13 @@ just e2e         # Playwright @p0 关键路径（全程 mock 网关，可离线�
 just qa          # typecheck + lint + format + schema 漂移 + 全部测试 —— PR 门禁
 ```
 
-技术栈：Bun · Elysia（Eden RPC 端到端类型安全）· Drizzle ORM · sqlite-vec · Vercel AI SDK v7 · Zod 合约 SSOT（`packages/shared`）· React + Rsbuild。架构决策与模块约定见 [AGENTS.md](AGENTS.md)。
+技术栈：Bun · Elysia（Eden RPC 端到端类型安全）· Drizzle ORM · sqlite-vec · Vercel AI SDK v7 · Zod 合约 SSOT（`packages/shared`）· React + Rsbuild。分发边界与 agent 约定见 [AGENTS.md](AGENTS.md)。
 
 ## 文档
 
-- [AGENTS.md](AGENTS.md) — 架构决策、分层合约（Zod SSOT + Eden + OpenAPI）、贡献约定
+- [AGENTS.md](AGENTS.md) — agent 约定：命令、提交前缀、不可约判断与分发边界
 - [docs/plugins.md](docs/plugins.md) — 插件作者指引（`extractor` 类型，样例 `@crystalith-plugin/extractor-arxiv`）
 - [docs/embedding.md](docs/embedding.md) — 嵌入模型接入：能力声明、任务前缀、网关矩阵（OMLX / Ollama / llama.cpp / TEI）、精度警告与维度不匹配处理
-- [docs/ROADMAP.md](docs/ROADMAP.md) — 路线图（分发 / 插件 / 产品深化 / 工程债）
 - `/openapi` — 运行时 API 文档（Scalar，随 server 启动）
 
 ## 许可证

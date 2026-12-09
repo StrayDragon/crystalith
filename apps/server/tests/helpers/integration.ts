@@ -4,6 +4,11 @@
 //   import { setupIntegrationEnv, teardownIntegrationEnv, getOrm } from '../helpers/integration.ts';
 //   beforeAll(setupIntegrationEnv);
 //   afterAll(teardownIntegrationEnv);
+//
+// Probe base URL: when calling `app.handle(new Request(...))`, use a host of at
+// least 4 chars (tests use `http://test.local`). Elysia 1.4 path extraction
+// assumes `http://` + host >= 4; shorter hosts (`x`, `ab`, `abc`) make the path
+// degrade to the full URL and every route 404.
 import { afterAll, beforeAll, mock } from 'bun:test';
 import { rmSync } from 'node:fs';
 import { join } from 'node:path';

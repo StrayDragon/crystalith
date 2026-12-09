@@ -82,7 +82,7 @@ plugins:
   load_order: ['extractor-arxiv']
 ```
 
-或单次摄入指定 `preferredExtractor: arxiv`（r113）。
+或单次摄入指定 `extractor: arxiv`（按来源选择抽取器）。
 
 ## 代理配置（网络问题）
 

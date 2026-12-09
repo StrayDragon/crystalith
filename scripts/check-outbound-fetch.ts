@@ -2,7 +2,7 @@
 /**
  * 非 LLM 出站 HTTP 走 outboundFetch 的门禁 —— apps/server/src 下 MUST NOT 裸 fetch。
  *
- * 背景：apps/server/AGENTS.md 要求搜索 / URL 抓取 / 网页抽取经 shared/net/outbound-fetch.ts，
+ * 背景：搜索 / URL 抓取 / 网页抽取须经 shared/net/outbound-fetch.ts，
  * 以便全局 proxy_settings 生效。此前只有文字约束，新增裸 fetch 不会被发现。
  *
  * 豁免（显式，带理由）：

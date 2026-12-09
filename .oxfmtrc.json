@@ -25,7 +25,6 @@
     "*.generated.ts",
     "*.gen.ts",
     "openapi.gen.json",
-    ".agents/skills/",
-    "llmanspec/AGENTS.md"
+    ".agents/skills/"
   ]
 }

@@ -371,7 +371,7 @@
   "source.qa.degraded": "降级原因（如 index_rebuilding 表示索引重建中，回答为提示文案）",
   "search.kb.default_top_k": "知识库搜索默认返回条数（顶栏全局搜索）",
   "search.kb.max_top_k": "知识库搜索单次请求条数上限（请求 topK 会被钳制到该值）",
-  "search.kb.budget_ms": "知识库搜索全链路延迟预算（毫秒）；超预算记录告警日志（SQLite 同步执行不可中断，见 docs/search.md）",
+  "search.kb.budget_ms": "知识库搜索全链路延迟预算（毫秒）；超预算记录告警日志（SQLite 同步执行不可中断）",
   "searchIndex.status.derivedFailedCount": "产出自动索引派生行中嵌入失败的数量（大于 0 时可走重建恢复）",
   "globalSearch.scope.all": "全局范围：跨全部笔记本",
   "globalSearch.scope.notebookId": "限定搜索的笔记本 id",

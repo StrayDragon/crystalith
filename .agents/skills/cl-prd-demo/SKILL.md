@@ -74,4 +74,5 @@ Gap 项必须映射到既有或新建的 HTTP 命令口 / SSE，禁止 tool exec
 | 产品 Lab | `/research-lab/:nid` (+ report)      | Eden `useEdenLabController`   |
 | Demo Lab | `/demo/research-lab/:nid` (+ report) | `fake/*` + fixture controller |
 
-详见 `apps/web/AGENTS.md` Research Lab 节。
+详见 `apps/web/src/app/App.tsx` 的 `isLabDemoMode()` 门控与
+`apps/web/src/features/research-lab-demo/labDemoMode.ts`。

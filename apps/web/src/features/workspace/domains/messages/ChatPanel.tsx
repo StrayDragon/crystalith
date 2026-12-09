@@ -85,7 +85,7 @@ const ChatEmptyState = memo(function ChatEmptyState({ hasSources }: { hasSources
 });
 
 // ChatPanel 是既有神组件，本批未实质增加其复杂度（空态抽为 ChatEmptyState）；
-// 按仓库「Component / module split」守则，神文件拆分独立成 change。
+// 按仓库「Module split」守则，神文件拆分独立成 change。
 // fallow-ignore-next-line complexity
 function ChatPanel({
   messages,

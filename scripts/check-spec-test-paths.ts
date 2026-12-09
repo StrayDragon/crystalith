@@ -4,7 +4,7 @@
  *
  * 背景：历史上 spec 场景以「当 运行 <测试路径> 的 X 用例」做绑定，属前向引用，
  * 测试改名/移动/删除即碎（2026-10 曾漂移 26 处）。迁移已完成（171 处引用清零，
- * 绑定改由代码侧 `// covers: rN` 反向锚点承载，见 llmanspec/AGENTS.md 书写守则）。
+ * 绑定改由代码侧 `// covers: rN` 反向锚点承载）。
  * 本门禁现为「出现即拒」：spec 场景中出现任何 .test/.spec 文件引用即 fail。
  *
  * Usage: bun scripts/check-spec-test-paths.ts（just qa 内置）

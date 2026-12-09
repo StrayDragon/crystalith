@@ -310,7 +310,8 @@ search:
     max_results: 10
   # Knowledge-base (global) search — the top-bar search box (c132). Budget is
   # advisory: SQLite executes synchronously, so over-budget searches finish
-  # and log a warning instead of being preempted (see docs/search.md).
+  # and log a warning instead of being preempted (the budget is observational,
+  # not a cancellation boundary).
   kb:
     default_top_k: 20
     max_top_k: 100

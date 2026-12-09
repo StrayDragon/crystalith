@@ -1,6 +1,8 @@
 {
   // This file is JSONC: fallow reads these comments; generic JSON tools may not.
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
+  // Tailwind v4 css-first 后 fallow 失去项目识别，css-broken-reference 误报；
+  // apps/web/src 内 17 处 inline 抑制。fallow 支持 tw4 后撤除全部抑制。
   "entry": [
     // 各 workspace 由插件自动识别；此处补齐 CLI/构建/CI 辅助脚本入口
     "scripts/*.{ts,js}",
