@@ -1,5 +1,4 @@
 ---
-depends_on: [c04-add-v2-core-crud, c11-add-v2-eval-harness]
 batch: all
 ---
 

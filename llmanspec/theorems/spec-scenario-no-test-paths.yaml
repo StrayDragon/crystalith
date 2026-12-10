@@ -1,0 +1,13 @@
+id: spec-scenario-no-test-paths
+title: "规格场景不得引用测试文件路径"
+statement: |-
+  llmanspec/specs 的场景文本不得出现测试文件路径；规格与测试的绑定只在代码侧 covers:rN 声明。
+rationale: |-
+  场景描述产品行为。写死测试文件名会让规格随重构腐化，并诱使测试反向绑架规格。
+severity: hard
+status: active
+scope:
+  - "llmanspec/specs/**"
+verify:
+  command: "bun scripts/check-spec-test-paths.ts"
+  timeout_sec: 60

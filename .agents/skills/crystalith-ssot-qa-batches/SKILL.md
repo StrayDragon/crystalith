@@ -115,7 +115,7 @@ shared 启用 zod-extend；高频 schema 补注解；其余可增量。
 ## Stop conditions
 
 - `just qa` 红且无法在本波合理修复 → 停、报告、不要硬 commit
-- 发现需改 MUST/SHALL → 切换 `/llman-sdd-propose` 完整路径
+- 发现需改 MUST/SHALL → 切换 `/llman-sdd-specs` 完整路径
 - 用户点名 c13 / 分发 → 离开本 playbook
 
 ## Checklist（每波）

@@ -32,7 +32,7 @@ description: >
 2. Inventory
    → Keep（可直接复用展示） / Gap（需真 API / 命令口）对照表
 3. Propose Eden 接线
-   → llman-sdd-propose：产品路径仅 Eden；demo 保持隔离前缀
+   → llman-sdd-specs：产品路径仅 Eden；demo 保持隔离前缀
 4. Apply → Verify
    → 产品入口（烧瓶 / slash / 任务抽屉）只链产品路径
 5. 可选收口
@@ -58,7 +58,7 @@ Gap 项必须映射到既有或新建的 HTTP 命令口 / SSE，禁止 tool exec
 
 ### 3) Propose → Apply
 
-- 走 `/llman-sdd-propose` → `/llman-sdd-apply` → `/llman-sdd-verify`
+- 走 `/llman-sdd-specs` → `/llman-sdd-change` → `/llman-sdd-review`
 - Specs 写清：产品路径 Eden-only；demo 前缀与注册条件；入口隔离
 
 ### 4) 入口约束（验收）
