@@ -10,12 +10,19 @@ import { z } from 'zod';
 
 import { insertChunk } from '../../db/chunks.ts';
 import { client, db } from '../../db/index.ts';
-import { sources } from '../../db/schema.ts';
+import { notebookExtractorPolicies, sources } from '../../db/schema.ts';
 import { pluginRegistry } from '../../plugins/registry.ts';
 import { bumpSourcesEpoch } from '../../rag/cache.ts';
-import { getDedupEnabled, getSecurityPolicy } from '../../shared/config.ts';
+import { config, getDedupEnabled, getSecurityPolicy } from '../../shared/config.ts';
 import { AppHttpError, ErrorCode } from '../../shared/errors.ts';
-import { extractUrl, extractorNames } from '../../shared/extraction/factory.ts';
+import {
+  effectiveExtractorNames,
+  ExtractionError,
+  extractUrl,
+  extractorNames,
+  type ExtractorPolicy,
+} from '../../shared/extraction/factory.ts';
+import type { ExtractedContent } from '../../shared/extraction/types.ts';
 import { fetchWithRedirectGuard } from '../../shared/net/fetch-with-redirect-guard.ts';
 import { validateUrlForFetch, SsrfBlockedError } from '../../shared/net/url-safety.ts';
 import { urlDedupKey } from './dedup.ts';
@@ -47,6 +54,56 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+/** Persisted notebook extractor policy mapped to the factory policy shape. */
+async function getNotebookExtractorPolicy(nid: number): Promise<ExtractorPolicy | null> {
+  const row = await client().get(
+    db()
+      .select()
+      .from(notebookExtractorPolicies)
+      .where(eq(notebookExtractorPolicies.notebookId, nid)),
+  );
+  if (!row) return null;
+  return {
+    mode: row.mode === 'custom' ? 'custom' : 'inherit_global',
+    enabledExtractors: row.enabledExtractors ?? null,
+  };
+}
+
+/**
+ * Extraction order for a notebook (r334/r468): the policy allowlist, or only
+ * the preferred extractor (r332: no silent fall-through when it fails).
+ * Returns null when the policy disables every extractor (raw-fetch fallback).
+ */
+async function resolveExtractionOrder(
+  nid: number,
+  extractor: string | null | undefined,
+): Promise<string[] | null> {
+  await pluginRegistry.ensureLoaded();
+  const policy = await getNotebookExtractorPolicy(nid);
+  const enabledNames = effectiveExtractorNames(config().raw, policy);
+  if (enabledNames.length === 0) return null;
+  return extractor ? [extractor] : enabledNames;
+}
+
+/**
+ * Validate a request-level extractor preference against the plugin set and the
+ * notebook policy: unknown and policy-disabled extractors are explicit 400s
+ * (r332: no silent fall-back to another extractor).
+ */
+async function assertExtractorAllowed(nid: number, extractor: string): Promise<void> {
+  await pluginRegistry.ensureLoaded();
+  if (!extractorNames().includes(extractor)) {
+    throw new AppHttpError(ErrorCode.INVALID_REQUEST, `Unknown extractor: ${extractor}`);
+  }
+  const enabledNames = effectiveExtractorNames(config().raw, await getNotebookExtractorPolicy(nid));
+  if (!enabledNames.includes(extractor)) {
+    throw new AppHttpError(
+      ErrorCode.INVALID_REQUEST,
+      `Extractor '${extractor}' is disabled for this notebook`,
+    );
+  }
+}
+
 export async function ingestFromUrl(
   nid: number,
   body: SourceFromUrlBody,
@@ -58,13 +115,7 @@ export async function ingestFromUrl(
   );
   const dedupAction = dedupParsed.success ? dedupParsed.data : 'prompt';
 
-  if (extractor) {
-    await pluginRegistry.ensureLoaded();
-    const validExtractors = extractorNames();
-    if (!validExtractors.includes(extractor)) {
-      throw new AppHttpError(ErrorCode.INVALID_REQUEST, `Unknown extractor: ${extractor}`);
-    }
-  }
+  if (extractor) await assertExtractorAllowed(nid, extractor);
 
   // SSRF guard: validate URL before fetch.
   try {
@@ -178,49 +229,72 @@ async function fetchAndIngest(
   dedupKey: string | undefined,
 ): Promise<IngestFromUrlOutcome> {
   try {
-    // c62: pass extractor order if specified (v1 preferred-extractor)
-    const order = extractor ? [extractor] : undefined;
-    const extracted = await extractUrl(url, {}, order);
-    const buffer = new TextEncoder().encode(extracted.content);
-    const result = await ingestSource({
-      buffer,
-      // intentionally || — filename fallback chain
-      // oxlint-disable-next-line typescript/prefer-nullish-coalescing
-      filename: extracted.title || title || url.split('/').pop() || 'webpage.html',
-      notebookId: nid,
-      mimeType: 'text/html',
-      dedupKey,
-    });
-    return {
-      kind: 'extracted',
-      payload: { ...result, extractedBy: extracted.extractorUsed, title: extracted.title },
-    };
-  } catch {
-    // Fallback to raw fetch if extractors all fail.
-    // P0-3: use fetchWithRedirectGuard so the initial URL AND every redirect
-    // hop are validated against the SSRF policy (replaces the c39 single
-    // pre-check + bare fetch that followed redirects unsafely).
-    let response: Response;
-    try {
-      response = await fetchWithRedirectGuard(url, getSecurityPolicy());
-    } catch (error) {
-      throw new AppHttpError(
-        ErrorCode.SCHEMA_VALIDATION_FAILED,
-        error instanceof SsrfBlockedError ? 'SSRF blocked on fallback' : 'fetch failed on fallback',
-        { reason: errorMessage(error) },
-      );
+    const order = await resolveExtractionOrder(nid, extractor);
+    if (order === null) {
+      throw new ExtractionError('No extractor is enabled for this notebook', []);
     }
-    const html = await response.text();
-    const buffer = new TextEncoder().encode(html);
-    const result = await ingestSource({
-      buffer,
-      // intentionally || — filename fallback chain
-      // oxlint-disable-next-line typescript/prefer-nullish-coalescing
-      filename: title || url.split('/').pop() || 'webpage.html',
-      notebookId: nid,
-      mimeType: 'text/html',
+    return await ingestExtracted(
+      nid,
+      url,
+      await extractUrl(url, config().raw, order),
+      title,
       dedupKey,
-    });
-    return { kind: 'ingested', payload: result };
+    );
+  } catch {
+    return await fetchRawFallback(nid, url, title, dedupKey);
   }
+}
+
+async function ingestExtracted(
+  nid: number,
+  url: string,
+  extracted: ExtractedContent,
+  title: string | null | undefined,
+  dedupKey: string | undefined,
+): Promise<IngestFromUrlOutcome> {
+  const buffer = new TextEncoder().encode(extracted.content);
+  const result = await ingestSource({
+    buffer,
+    // intentionally || — filename fallback chain
+    // oxlint-disable-next-line typescript/prefer-nullish-coalescing
+    filename: extracted.title || title || url.split('/').pop() || 'webpage.html',
+    notebookId: nid,
+    mimeType: 'text/html',
+    dedupKey,
+  });
+  return {
+    kind: 'extracted',
+    payload: { ...result, extractedBy: extracted.extractorUsed, title: extracted.title },
+  };
+}
+
+/** Raw-fetch fallback (P0-3): SSRF-guarded fetch + ingest, no extractor chain. */
+async function fetchRawFallback(
+  nid: number,
+  url: string,
+  title: string | null | undefined,
+  dedupKey: string | undefined,
+): Promise<IngestFromUrlOutcome> {
+  let response: Response;
+  try {
+    response = await fetchWithRedirectGuard(url, getSecurityPolicy());
+  } catch (error) {
+    throw new AppHttpError(
+      ErrorCode.SCHEMA_VALIDATION_FAILED,
+      error instanceof SsrfBlockedError ? 'SSRF blocked on fallback' : 'fetch failed on fallback',
+      { reason: errorMessage(error) },
+    );
+  }
+  const html = await response.text();
+  const buffer = new TextEncoder().encode(html);
+  const result = await ingestSource({
+    buffer,
+    // intentionally || — filename fallback chain
+    // oxlint-disable-next-line typescript/prefer-nullish-coalescing
+    filename: title || url.split('/').pop() || 'webpage.html',
+    notebookId: nid,
+    mimeType: 'text/html',
+    dedupKey,
+  });
+  return { kind: 'ingested', payload: result };
 }

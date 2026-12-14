@@ -79,6 +79,38 @@ export function listExtractorMetadata(config: unknown): ExtractorMetadata[] {
   }));
 }
 
+/** Per-notebook extractor policy as persisted (r334). */
+export interface ExtractorPolicy {
+  mode: 'inherit_global' | 'custom';
+  enabledExtractors: string[] | null;
+}
+
+/**
+ * Effective enablement (r334/r512):
+ * `plugin_enabled ∧ (mode == inherit_global ? global_enabled : notebook_enabled)`.
+ * `custom` with a non-empty `enabledExtractors` is the notebook allowlist;
+ * null/empty falls back to the global default.
+ */
+export function listEffectiveExtractorMetadata(
+  config: unknown,
+  policy: ExtractorPolicy | null | undefined,
+): ExtractorMetadata[] {
+  const metas = listExtractorMetadata(config);
+  if (!policy || policy.mode !== 'custom' || !policy.enabledExtractors?.length) return metas;
+  const allow = new Set(policy.enabledExtractors);
+  return metas.map((meta) => ({ ...meta, enabled: meta.enabled && allow.has(meta.name) }));
+}
+
+/** Enabled extractor wire names in fallback order after notebook policy. */
+export function effectiveExtractorNames(
+  config: unknown,
+  policy: ExtractorPolicy | null | undefined,
+): string[] {
+  return listEffectiveExtractorMetadata(config, policy)
+    .filter((meta) => meta.enabled)
+    .map((meta) => meta.name);
+}
+
 /** Derive defaultExtractor by availability (first available), v1 parity. */
 export function getDefaultExtractor(config: unknown): string {
   return listExtractorMetadata(config).find((e) => e.available)?.name ?? 'readability';

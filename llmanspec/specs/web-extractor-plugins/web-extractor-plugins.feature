@@ -52,12 +52,12 @@
       而且 该清单可查询也可列举
   @req:r334
   规则: Extractor enablement supports global policy and per-notebook policy
-    系统 MUST 同时支持： - **全局策略（Global Policy）**：由 `config/app.yaml` 给出每个 extractor 的默认启用状态。 - **笔记本策略（Notebook Policy）**：由 UI 通过 API 持久化到数据库（按 notebook），并允许该 notebook 选择“是否遵循全局策略”。 笔记本策略 MUST 支持一个模式字段： - `mode="inherit_global"`：该 notebook 遵循全局策略（默认） - `mode="custom"`：该 notebook 使用自定义启用集合（可与全局不同） effective enabled 的计算 MUST 为： `plugin_enabled (allowlist/denylist) ∧ (mode == inherit_global ? global_enabled : notebook_enabled)` 说明： - 插件启用（install/allowlist/denylist）是运维边界，UI MUST NOT 直接修改。 - `mode="custom"`：切换为 custom 时 MUST 允许按 notebook 显式指定各 extractor 的启用/禁用覆盖，未显式列出的 extractor 继承全局默认状态。
+    系统 MUST 同时支持： - **全局策略（Global Policy）**：由配置给出每个 extractor 的默认启用状态。 - **笔记本策略（Notebook Policy）**：由 UI 通过 API 持久化到数据库（按 notebook），并允许该 notebook 选择“是否遵循全局策略”。 笔记本策略 MUST 支持一个模式字段： - `mode="inherit_global"`：该 notebook 遵循全局策略（默认） - `mode="custom"`：该 notebook 使用自定义启用集合（可与全局不同） effective enabled 的计算 MUST 为： `plugin_enabled (allowlist/denylist) ∧ (mode == inherit_global ? global_enabled : notebook_enabled)` 说明： - 插件启用（install/allowlist/denylist）是运维边界，UI MUST NOT 直接修改。 - `mode="custom"`：笔记本显式给出的启用集合作为该 notebook 的白名单，未列出的 extractor 不启用；集合为空或未给出时继承全局默认状态。
 
     场景: global-and-notebook-extractor-policy
       假如 笔记本尚未持久化提取器策略且全局启用状态来自 config 插件策略
       当 读写笔记本提取器策略（GET / PATCH /notebooks/:nid/extractors）并尝试提交未知提取器名
-      那么 默认 mode 为 inherit_global 且 fallbackEnabled 为真、列表条目反映全局插件启用状态
+      那么 默认 mode 为 inherit_global 且 fallbackEnabled 为真、列表条目的启用标记反映 effective enabled（plugin_enabled ∧ (inherit_global ? global_enabled : notebook_enabled)）
       而且 改为 mode=custom 与 enabledExtractors 后持久化并翻转 fallbackEnabled、未知提取器名被 400 拒绝
   @req:r512
   规则: Extractor effective enablement follows plugin policy and notebook mode
@@ -70,6 +70,7 @@
         | allowlist 命中且未被 denylist 命中 | custom | notebook_enabled |
         | allowlist 未命中 | inherit_global | 禁用 |
         | allowlist 未命中 | custom | 禁用 |
+        | allowlist 命中且未被 denylist 命中 | custom（启用集合为空） | global_enabled |
         | denylist 命中 | inherit_global | 禁用 |
         | denylist 命中 | custom | 禁用 |
 

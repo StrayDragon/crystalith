@@ -52,11 +52,7 @@ import { pluginRegistry } from '../../plugins/registry.ts';
 import { bumpSourcesEpoch } from '../../rag/cache.ts';
 import { config, getDedupEnabled, getUploadMaxBytes } from '../../shared/config.ts';
 import { AppHttpError, ErrorCode } from '../../shared/errors.ts';
-import {
-  extractorNames,
-  getDefaultExtractor,
-  listExtractorMetadata,
-} from '../../shared/extraction/factory.ts';
+import { extractorNames, listEffectiveExtractorMetadata } from '../../shared/extraction/factory.ts';
 import { PathId, NidParamsSchema } from '../../shared/ids.ts';
 import { logger } from '../../shared/logger.ts';
 import { requireOwnedRow, resolveNestedNotebookId } from '../../shared/notebook-scope.ts';
@@ -77,6 +73,24 @@ import {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** Effective extractor list response for GET/PATCH /notebooks/:nid/extractors (r334/r336). */
+function buildExtractorsList(
+  nid: number,
+  policy: { mode: ExtractorPolicyMode; enabledExtractors: string[] | null },
+): z.infer<typeof ExtractorsListSchema> {
+  const extractors = listEffectiveExtractorMetadata(config().raw, policy);
+  return {
+    notebookId: nid,
+    policy,
+    extractors,
+    // Default extractor follows the effective set so the UI never preselects
+    // an extractor the notebook policy disabled.
+    defaultExtractor: extractors.find((e) => e.available && e.enabled)?.name ?? null,
+    // A custom policy with an empty allowlist falls back to the global set.
+    fallbackEnabled: policy.mode === 'inherit_global' || !policy.enabledExtractors?.length,
+  };
 }
 
 function uploadFileFromBody(body: unknown): File | undefined {
@@ -940,20 +954,7 @@ export const sourcesRouter = new Elysia({ prefix: '/v2' })
       const mode: ExtractorPolicyMode = modeParsed.success ? modeParsed.data : 'inherit_global';
       const enabledExtractors = policy?.enabledExtractors ?? null;
 
-      // Use factory's listExtractorMetadata — reads real config, not env vars (H2 fix)
-      const allExtractors = listExtractorMetadata(config().raw);
-
-      // Nest mode/enabledExtractors under policy to match ExtractorsListResponse.
-      return {
-        notebookId: nid,
-        policy: {
-          mode,
-          enabledExtractors: enabledExtractors,
-        },
-        extractors: allExtractors,
-        defaultExtractor: getDefaultExtractor(config().raw),
-        fallbackEnabled: mode === 'inherit_global',
-      };
+      return buildExtractorsList(nid, { mode, enabledExtractors });
     },
     { params: z.object({ nid: PathId }), response: ExtractorsListSchema },
   )
@@ -1014,16 +1015,10 @@ export const sourcesRouter = new Elysia({ prefix: '/v2' })
       const resolvedMode: ExtractorPolicyMode = modeParsed.success
         ? modeParsed.data
         : 'inherit_global';
-      return {
-        notebookId: nid,
-        policy: {
-          mode: resolvedMode,
-          enabledExtractors: updated!.enabledExtractors,
-        },
-        extractors: listExtractorMetadata(config().raw),
-        defaultExtractor: getDefaultExtractor(config().raw),
-        fallbackEnabled: resolvedMode === 'inherit_global',
-      };
+      return buildExtractorsList(nid, {
+        mode: resolvedMode,
+        enabledExtractors: updated!.enabledExtractors,
+      });
     },
     {
       params: z.object({ nid: PathId }),
