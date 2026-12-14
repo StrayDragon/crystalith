@@ -102,7 +102,7 @@ describe('extractor config wiring (source_ingestion.web_extraction)', () => {
     expect(resolveJinaApiKey(cfg)).toBe('yaml-jina');
   });
 
-  it('honors enabled: false even when api_key is set', () => {
+  it('exposes enabled: false as unavailable without changing enabled', () => {
     const cfg = {
       source_ingestion: {
         web_extraction: {
@@ -116,6 +116,10 @@ describe('extractor config wiring (source_ingestion.web_extraction)', () => {
     const meta = listExtractorMetadata(cfg);
     expect(meta.find((e) => e.name === 'jina')?.available).toBe(false);
     expect(meta.find((e) => e.name === 'firecrawl')?.available).toBe(false);
+    // r334: the config switch is exposed as availability; `enabled` tracks
+    // plugin load state only, so disabling an extractor keeps enabled true.
+    expect(meta.find((e) => e.name === 'jina')?.enabled).toBe(true);
+    expect(meta.find((e) => e.name === 'firecrawl')?.enabled).toBe(true);
   });
 
   it('treats blank api_key as unavailable', () => {

@@ -3,15 +3,14 @@
 // - r468: preferredExtractor=X is attempted first when X is available
 // - r469: no available extractor in the configured chain → stable failure, no
 //   fabricated success (orchestration level)
-// - r334: global policy (config) + per-notebook policy (DB, inherit_global|custom)
-//   NOTE: config per-extractor global_enabled is carried by availability today
-//   (PRE_EXISTING); inherit_global therefore follows plugin_enabled.
+// - r334: global policy (config) + per-notebook policy (DB, inherit_global|custom).
+//   `enabled` tracks plugin load only; the config per-extractor switch is exposed
+//   as availability (available), so inherit_global follows plugin_enabled.
 // - r512: decision-table rows covered = inherit_global（跟随 plugin_enabled）、denylist 禁用、
 //   custom 白名单（列出的 enabled、未列出的禁用；空列表回退全局）、custom 下 denylist 不可加入。
 // - r337: urlPatterns are metadata-only UI hints and never alter fall-through
-// - Known gap (c146, web follow-up): ExtractorPolicyDialog treats a custom
-//   policy with an empty allowlist as "none selected" (server inherits the
-//   global set); recovery: web switches to ext.enabled when enabledSet is empty.
+// - Web parity (c146): ExtractorPolicyDialog mirrors ext.enabled for a custom
+//   policy with an empty allowlist, matching the server's global fallback.
 //
 // Fake extractor plugins are registered into the real plugin registry so the
 // orchestration (extractUrl) and the HTTP from-url surface are both exercised
@@ -335,8 +334,8 @@ describe('r334: global policy and per-notebook policy', () => {
     expect(body.policy.mode).toBe('inherit_global');
     expect(body.policy.enabledExtractors).toBeNull();
     expect(body.fallbackEnabled).toBe(true);
-    // inherit_global edge: the loaded-plugin set (global_enabled currently
-    // rides on plugin_enabled; config global_enabled is PRE_EXISTING).
+    // inherit_global edge: enabled mirrors the loaded-plugin set; the config
+    // per-extractor switch only affects availability (see config wiring test).
     const alpha = body.extractors.find((e) => e.type === 'alpha');
     expect(alpha?.enabled).toBe(true);
   });
@@ -496,6 +495,15 @@ describe('r334: global policy and per-notebook policy', () => {
       // Only the allowlisted plugin is loaded → beta is not exposed.
       expect(body.extractors.find((e) => e.type === 'beta')).toBeUndefined();
       expect(body.extractors.find((e) => e.type === 'alpha')?.enabled).toBe(true);
+
+      // r512 allowlist-miss row: custom cannot add an extractor the plugin
+      // allowlist excluded (plugin_enabled=false dominates the notebook mode).
+      const patch = await patchExtractors(notebookId, {
+        mode: 'custom',
+        enabledExtractors: ['beta'],
+      });
+      expect(patch.status).toBe(400);
+      expect(patch.body.errorCode).toBe('INVALID_REQUEST');
     } finally {
       resetConfig({
         models: { defaults: { chat: 'test-chat' }, available: [] },

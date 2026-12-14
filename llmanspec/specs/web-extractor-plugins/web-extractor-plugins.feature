@@ -52,16 +52,16 @@
       而且 该清单可查询也可列举
   @req:r334
   规则: Extractor enablement supports global policy and per-notebook policy
-    系统 MUST 同时支持： - **全局策略（Global Policy）**：由配置给出每个 extractor 的默认启用状态。 - **笔记本策略（Notebook Policy）**：由 UI 通过 API 持久化到数据库（按 notebook），并允许该 notebook 选择“是否遵循全局策略”。 笔记本策略 MUST 支持一个模式字段： - `mode="inherit_global"`：该 notebook 遵循全局策略（默认） - `mode="custom"`：该 notebook 使用自定义启用集合（可与全局不同） effective enabled 的计算 MUST 为： `plugin_enabled (allowlist/denylist) ∧ (mode == inherit_global ? global_enabled : notebook_enabled)` 说明： - 插件启用（install/allowlist/denylist）是运维边界，UI MUST NOT 直接修改。 - `mode="custom"`：笔记本显式给出的启用集合作为该 notebook 的白名单，未列出的 extractor 不启用；集合为空或未给出时继承全局默认状态。
+    系统 MUST 同时支持： - **全局策略（Global Policy）**：由配置的插件装载策略给出每个 extractor 的默认启用状态。 - **笔记本策略（Notebook Policy）**：由 UI 通过 API 持久化到数据库（按 notebook），并允许该 notebook 选择“是否遵循全局策略”。 笔记本策略 MUST 支持一个模式字段： - `mode="inherit_global"`：该 notebook 遵循全局策略（默认） - `mode="custom"`：该 notebook 使用自定义启用集合（可与全局不同） effective enabled 的计算 MUST 为： `plugin_enabled (allowlist/denylist) ∧ (mode == inherit_global ? global_enabled : notebook_enabled)` 说明： - `global_enabled` 指该 extractor 在全局策略下是否启用，仅由插件装载（allowlist/denylist）决定；配置开关不影响 enabled，只经可用性（available）表达。 - 插件启用（install/allowlist/denylist）是运维边界，UI MUST NOT 直接修改。 - `mode="custom"`：笔记本显式给出的启用集合作为该 notebook 的白名单，未列出的 extractor 不启用；集合为空或未给出时继承全局默认状态。
 
     场景: global-and-notebook-extractor-policy
       假如 笔记本尚未持久化提取器策略且全局启用状态来自 config 插件策略
-      当 读写笔记本提取器策略（GET / PATCH /notebooks/:nid/extractors）并尝试提交未知提取器名
+      当 读写笔记本提取器策略并尝试提交未知提取器名
       那么 默认 mode 为 inherit_global 且 fallbackEnabled 为真、列表条目的启用标记反映 effective enabled（plugin_enabled ∧ (inherit_global ? global_enabled : notebook_enabled)）
       而且 改为 mode=custom 与 enabledExtractors 后持久化并翻转 fallbackEnabled、未知提取器名被 400 拒绝
   @req:r512
   规则: Extractor effective enablement follows plugin policy and notebook mode
-    本条为 [[提取器链]] 启用判定的决策矩阵形态：effective enabled = plugin_enabled ∧ (mode == inherit_global ? global_enabled : notebook_enabled)；结论列给出生效来源（global_enabled / notebook_enabled）或禁用；语义 canonical 见 r334。
+    本条为 [[提取器链]] 启用判定的决策矩阵形态：effective enabled = plugin_enabled ∧ (mode == inherit_global ? global_enabled : notebook_enabled)；global_enabled 仅由插件装载决定；配置开关不影响 enabled，只经可用性（available）表达；结论列给出生效来源（global_enabled / notebook_enabled）或禁用；语义 canonical 见 r334。
     @decision_table
     场景大纲: 提取器启用判定
       例子:
