@@ -14,7 +14,7 @@
     所有后端路由 MUST 在统一入口（createApp 或等价）聚合挂载，避免多入口隐式依赖链。
   @req:r4
   规则: Frontend workspace is domain-sliced
-    前端工作区 MUST 按 domain 切片组织，每个 domain MUST 有可独立装配的入口。
+    前端工作区 MUST 按 domain 切片组织，每个 domain MUST 有可独立装配的入口。本条为 [[工作区]] 的 canonical 定义。
   @req:r5
   规则: Frontend app/shared boundaries stay thin
     `apps/web/src/app` 仅负责入口装配；跨 domain 复用 MUST 放到共享层（apps/web/src/shared 或 features/workspace/shared）。

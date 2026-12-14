@@ -14,7 +14,7 @@
       而且 未安装或被禁用的提取器插件不会被 core 视为内置可用
   @req:r332
   规则: Extractor selection supports preference and controlled fallback
-    系统 MUST 支持对单次 fetch 指定 `preferredExtractor`，并 MUST 支持按配置定义的 fallback order；fallback MUST 仅在显式开启时发生，且每次尝试都必须可观测（日志/诊断信息）。
+    系统 MUST 支持对单次 fetch 指定 `preferredExtractor`，并 MUST 支持按配置定义的 fallback order；fallback MUST 仅在显式开启时发生，且每次尝试都必须可观测（日志/诊断信息）。本条为 [[提取器链]] 的 canonical 定义。
 
     场景: extractor-preference-and-observable-fallback
       假如 已注册多个可用性各异的提取器且 fallback order 来自配置
@@ -59,6 +59,20 @@
       当 读写笔记本提取器策略（GET / PATCH /notebooks/:nid/extractors）并尝试提交未知提取器名
       那么 默认 mode 为 inherit_global 且 fallbackEnabled 为真、列表条目反映全局插件启用状态
       而且 改为 mode=custom 与 enabledExtractors 后持久化并翻转 fallbackEnabled、未知提取器名被 400 拒绝
+  @req:r512
+  规则: Extractor effective enablement follows plugin policy and notebook mode
+    本条为 [[提取器链]] 启用判定的决策矩阵形态：effective enabled = plugin_enabled ∧ (mode == inherit_global ? global_enabled : notebook_enabled)；结论列给出生效来源（global_enabled / notebook_enabled）或禁用；语义 canonical 见 r334。
+    @decision_table
+    场景大纲: 提取器启用判定
+      例子:
+        | 插件启用 | 笔记本模式 | 结论 |
+        | allowlist 命中且未被 denylist 命中 | inherit_global | global_enabled |
+        | allowlist 命中且未被 denylist 命中 | custom | notebook_enabled |
+        | allowlist 未命中 | inherit_global | 禁用 |
+        | allowlist 未命中 | custom | 禁用 |
+        | denylist 命中 | inherit_global | 禁用 |
+        | denylist 命中 | custom | 禁用 |
+
   @req:r335
   规则: Extractor plugins provide structured errors
     提取器插件在失败时 MUST 抛出结构化错误（至少包含 errorCode/message，且可选包含 extractor/url），以便 core 能区分“可重试失败/不可用/配置缺失”并做出一致的降级与提示。

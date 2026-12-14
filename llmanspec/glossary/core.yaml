@@ -1,0 +1,191 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/StrayDragon/llman-sdd/main/artifacts/schema/glossary/llmanspec-glossary.schema.json
+domain: core
+description: 'Crystalith 项目特有复合概念与受控词条（规范词 + 旧称别名 + 排除边界 + 规格锚点）'
+terms:
+  - id: source-ingestion-lifecycle
+    name: '[[来源摄取生命周期]]'
+    summary: '来源从创建到 ready/failed 的状态推进'
+    meaning: '来源（source）创建后进入 processing；摄取成功且向量同步写入完成后进入 ready；失败进入 failed。删除来源须同步移除向量记录，不得残留幽灵检索结果。'
+    not:
+      - '检索缓存失效（见 [[索引纪元]]）'
+      - '研究运行内的证据库生命周期'
+      - '来源软删除/回收站语义'
+    anchors:
+      - '@req:r253'
+      - '@req:r254'
+      - '@req:r256'
+      - '@req:r259'
+    aliases:
+      - '[[摄取生命周期]]'
+      - '[[Source 状态机]]'
+  - id: index-epoch
+    name: '[[索引纪元]]'
+    summary: '以 epoch 戳标记来源/向量集合版本'
+    meaning: 'sources_epoch 与 vector_epoch 是缓存失效版本戳；来源集合或向量集合变更时原子、单调递增，检索缓存 key 必须携带 epoch 版本信息。'
+    not:
+      - '应用版本号'
+      - '模型版本或 embedding 维度'
+      - '数据库迁移版本'
+    anchors:
+      - '@req:r227'
+      - '@req:r228'
+      - '@req:r232'
+      - '@req:r255'
+    aliases:
+      - '[[epoch]]'
+      - '[[sources_epoch]]'
+      - '[[vector_epoch]]'
+  - id: retrieval-consumer
+    name: '[[检索消费方]]'
+    summary: '以检索为前置的业务调用方'
+    meaning: 'QA 对话、outputs 生成、studio、单源问答与 research 检索工具等以检索结果为前置的调用方；默认只检索来源类型为 source 的块，过滤在向量与关键词两通道统一生效。'
+    not:
+      - '全局搜索 UI 本身'
+      - '索引重建/重嵌任务'
+      - '网页提取器链'
+    anchors:
+      - '@req:r486'
+    aliases:
+      - '[[检索调用方]]'
+      - '[[retrieval consumer]]'
+  - id: research-run
+    name: '[[研究运行]]'
+    summary: '深研一次执行的权威状态对象'
+    meaning: 'ResearchRun 以 queued|running|awaiting_confirm|completed|failed|cancelled 表达生命周期；cancel 协作落盘 checkpoint，进入 awaiting_confirm 前强制落盘。'
+    not:
+      - '普通 QA 会话'
+      - '单次检索请求'
+      - '工作室输出'
+    anchors:
+      - '@req:r64'
+      - '@req:r65'
+    aliases:
+      - '[[ResearchRun]]'
+      - '[[深研 Run]]'
+  - id: studio-output
+    name: '[[工作室输出]]'
+    summary: 'Studio 生成并落库的产物'
+    meaning: 'Studio 工具产出的输出对象（含 SLIDES）；输出类型集合由 /v2/workspace/tools 动态列表驱动，客户端不得依赖硬编码枚举。'
+    not:
+      - '来源'
+      - '研究报告'
+      - '幻灯片工作流 draft'
+      - '通用 outputs 生成管线'
+    anchors:
+      - '@req:r305'
+      - '@req:r306'
+    aliases:
+      - '[[output]]'
+      - '[[outputs]]'
+      - '[[Studio 输出]]'
+  - id: prompt-preset
+    name: '[[提示词预设]]'
+    summary: '按输出类型装配系统提示与解析路径'
+    meaning: 'QA/生成使用的预设（如 stats preset），决定专用系统提示与 JSON 解析/校验路径；由 /prompt: 指令选择，未知预设确定性 400。'
+    not:
+      - '模型目录'
+      - 'provider 配置'
+      - '输出类型枚举'
+    anchors:
+      - '@req:r23'
+      - '@req:r27'
+      - '@req:r423'
+    aliases:
+      - '[[preset]]'
+      - '[[stats preset]]'
+  - id: extractor-chain
+    name: '[[提取器链]]'
+    summary: '网页提取器的偏好与回退顺序'
+    meaning: '单次 fetch 可指定 preferredExtractor；未命中时按配置 fallback order 依次尝试，fallback 仅在显式开启时发生且每次尝试可观测。'
+    not:
+      - '解析器插件选择'
+      - 'SSRF 校验与代理注入'
+      - '全局搜索'
+    anchors:
+      - '@req:r332'
+      - '@req:r468'
+    aliases:
+      - '[[fallback order]]'
+      - '[[提取器回退]]'
+  - id: parser-plugin
+    name: '[[解析器插件]]'
+    summary: 'kind=parser 的文件解析实现'
+    meaning: '文件解析实现由 kind 为 parser 的插件提供；短标识写入来源 parserType，插件 id 记录于来源元数据以便诊断。'
+    not:
+      - '网页提取器插件'
+      - '输出类型插件'
+      - 'slides workflow 插件'
+    anchors:
+      - '@req:r496'
+      - '@req:r497'
+    aliases:
+      - '[[parser 插件]]'
+  - id: unified-error-envelope
+    name: '[[统一错误信封]]'
+    summary: '非 SSE 错误的统一响应形状'
+    meaning: 'errorCode/message/details?/retryAfter? 的稳定形状；HTTP status→errorCode 映射来自集中映射表，不得返回 ad-hoc 错误体。'
+    not:
+      - 'SSE 事件'
+      - '成功响应体'
+      - '研究错误命名空间'
+    anchors:
+      - '@req:r346'
+      - '@req:r347'
+    aliases:
+      - '[[ErrorEnvelope]]'
+      - '[[错误信封]]'
+  - id: no-evidence-reason
+    name: '[[无证据原因]]'
+    summary: '无检索证据时的稳定透出原因'
+    meaning: '索引不可用或检索为空时，对话类调用方跳过检索并透出稳定 no-evidence reason；以检索为硬前置的生成路径返回 409 INDEX_REBUILDING，不得静默降级。'
+    not:
+      - '错误码 INDEX_REBUILDING'
+      - '置信度'
+      - '引用列表'
+    anchors:
+      - '@req:r482'
+    aliases:
+      - '[[no-evidence reason]]'
+  - id: sse-event-set
+    name: '[[SSE 事件流]]'
+    summary: '流式端点的稳定事件集合'
+    meaning: '研究流与工作室流以稳定事件集合表达进度（status/graph_patch/confirm/report_ready/log/error/progress；progress/toolcall/done/busy/error），不得推送报告正文 token 或同步 JSON。'
+    not:
+      - '同步 JSON 响应'
+      - 'WebSocket 消息'
+      - '轮询任务表'
+    anchors:
+      - '@req:r64'
+      - '@req:r309'
+    aliases:
+      - '[[事件流]]'
+      - '[[stream 事件]]'
+  - id: slides-draft-stage
+    name: '[[幻灯片工作流]]'
+    summary: 'draft 三阶段与 running 防并发'
+    meaning: 'slides 围绕 draft 运行 input/outline/markdown 三阶段且可恢复；draft running 时防并发重复，stale running 清理后 status 置为 IDLE。'
+    not:
+      - '工作室输出类型集合'
+      - '研究运行'
+      - '通用 outputs 生成管线'
+    anchors:
+      - '@req:r307'
+      - '@req:r310'
+    aliases:
+      - '[[slides workflow]]'
+      - '[[draft 三阶段]]'
+  - id: workspace-shell
+    name: '[[工作区]]'
+    summary: '笔记本的浏览器工作台外壳'
+    meaning: '承载 Sources/Chat/Studio 模块的浏览器工作台外壳，按 domain 切片组织，app 层只负责入口装配。'
+    not:
+      - '笔记本数据模型'
+      - '工作室输出'
+      - '研究 Lab'
+    anchors:
+      - '@req:r4'
+      - '@req:r5'
+      - '@req:r398'
+    aliases:
+      - '[[workspace]]'
+      - '[[工作台]]'

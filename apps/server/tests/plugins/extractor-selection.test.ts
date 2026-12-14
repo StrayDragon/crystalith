@@ -1,9 +1,11 @@
-// covers: r332/r468/r469/r334/r337（web-extractor-plugins）——提取器选择裸规则（c117）：
+// covers: r332/r468/r469/r334/r337/r512（web-extractor-plugins）——提取器选择裸规则（c117）：
 // - r332: single-fetch preference + controlled, observable fallback order
 // - r468: preferredExtractor=X is attempted first when X is available
 // - r469: no available extractor in the configured chain → stable failure, no
 //   fabricated success (orchestration level)
 // - r334: global policy (config) + per-notebook policy (DB, inherit_global|custom)
+// - r512: decision-table rows covered = inherit_global（跟随 global_enabled）与 denylist 禁用；
+//   custom 行仅断言策略持久化，未断言 effective enabled（记录为已知缺口）。
 // - r337: urlPatterns are metadata-only UI hints and never alter fall-through
 //
 // Fake extractor plugins are registered into the real plugin registry so the

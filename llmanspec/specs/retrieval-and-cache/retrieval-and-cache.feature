@@ -32,7 +32,7 @@
       而且 融合与去重规则约束下不出现无界扩展
   @req:r227
   规则: Epoch-based cache invalidation is canonical
-    sources/vector 相关缓存 MUST 基于 `sources_epoch` 与 `vector_epoch` 失效；epoch 递增在并发下 MUST 原子且单调递增。
+    sources/vector 相关缓存 MUST 基于 `sources_epoch` 与 `vector_epoch` 失效；epoch 递增在并发下 MUST 原子且单调递增。本条为 [[索引纪元]] 的 canonical 定义。
 
     场景: epoch-bump-invalidates-cache
       假如 检索缓存中已有同 epoch 命中的条目

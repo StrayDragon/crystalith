@@ -5,13 +5,27 @@
 
   @req:r253
   规则: Source status machine is fixed
-    Source 状态 MUST 仅使用 `processing|ready|failed`，并保持对外稳定。
+    Source 状态 MUST 仅使用 `processing|ready|failed`，并保持对外稳定。本条为 [[来源摄取生命周期]] 的 canonical 定义。
 
     场景: status-machine-fixed-vocabulary
       假如 一个空白笔记本
       当 上传一个文本文件并轮询 GET "/v2/notebooks/{当前笔记本[id]}/sources/{当前来源[id]}"
       那么 来源 status 仅在 processing、ready、failed 三者中取值
       而且 摄取成功后的终态为 ready
+  @req:r510
+  规则: Source status transitions are explicit
+    本条为 [[来源摄取生命周期]] 的状态迁移形态：创建后进入 processing，成功且向量同步写入完成进入 ready，失败进入 failed，删除后退出生命周期；语义 canonical 见 r253/r254/r256/r259。删除未按状态限制（r256），表中删除边为生命周期出口。
+    @state
+    场景大纲: 来源状态推进
+      例子:
+        | 当前 | 触发 | 目标 |
+        | [开始] | 创建来源 | processing |
+        | processing | 摄取成功且向量写入完成 | ready |
+        | processing | 摄取失败 | failed |
+        | processing | 删除来源 | [结束] |
+        | ready | 删除来源 | [结束] |
+        | failed | 删除来源 | [结束] |
+
   @req:r254
   规则: Ready source guarantees retrievability
     `ready` 来源 MUST 已持久化 chunks 且对应向量可被检索命中（本条约束 ready⇒可检索的结果语义；ready 之前的同步完成时序由 r2_sync 单独约束）。
@@ -23,7 +37,7 @@
 
 @req:r255
   规则: Source and vector mutations bump epochs
-    影响来源集合或向量集合的操作 MUST bump `sources_epoch` 与/或 `vector_epoch` 以触发缓存失效（失效模型见 retrieval-and-cache r227）。
+    影响来源集合或向量集合的操作 MUST bump `sources_epoch` 与/或 `vector_epoch` 以触发缓存失效（失效模型见 retrieval-and-cache r227）。本条为 [[索引纪元]] 的 canonical 定义。
 
     场景: mutations-bump-epochs
       假如 同一 notebook 内已有按 sources_epoch 与 vector_epoch 缓存的查询结果

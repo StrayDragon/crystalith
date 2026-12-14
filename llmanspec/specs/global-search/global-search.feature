@@ -47,7 +47,7 @@
 
   @req:r486
   规则: Existing retrieval callers see source-origin chunks only
-    既有检索消费方（QA 对话、outputs 生成、studio、单源问答、research 检索工具）MUST 默认只检索来源类型为 source 的块——产出入索引后既有引用与证据语义零变化。该过滤 MUST 在检索的向量与关键词两通道统一生效，而非调用方各自后置过滤。
+    既有检索消费方（QA 对话、outputs 生成、studio、单源问答、research 检索工具）MUST 默认只检索来源类型为 source 的块——产出入索引后既有引用与证据语义零变化。该过滤 MUST 在检索的向量与关键词两通道统一生效，而非调用方各自后置过滤。本条为 [[检索消费方]] 的 canonical 定义。
 
     场景: retrieval-defaults-to-source-origin
       假如 同一笔记本内存在来源块与产出块同时命中某查询

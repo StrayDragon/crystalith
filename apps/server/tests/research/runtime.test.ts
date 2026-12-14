@@ -1,4 +1,5 @@
 // covers: r54/r55/r57/r60/r61/r63/r65/r67/r69/r70/r72/r74/r75/r77/r426/r429（deep-research-runtime）——Run 创建与 notebook 作用域列表、来源/外网开关默认与拒绝、convert 笔记/来源、活态 prune 与保护节点拒绝、approve_branch fork+merge、节点 PATCH、节点 chat 提案不改图、revisions 快照恢复与 cancel、completed 只读返回 RESEARCH_INVALID_STATE、节点预算耗尽返回 RESEARCH_BUDGET。r69 仅覆盖保护节点拒绝，闭包语义见 prune-closure.test.ts。
+// covers: r511（deep-research-runtime）——ResearchRun 状态机终态迁移：确认（awaiting_confirm→completed）与取消（running→cancelled）；创建态 queued/running 仅以状态集合成员断言，未逐一断言自然迁移。
 // Deep Research runtime (c76) — create/validation/status/prune/convert tests.
 import { afterAll, beforeAll, describe, expect, it, mock } from 'bun:test';
 

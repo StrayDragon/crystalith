@@ -5,7 +5,7 @@
 
   @req:r307
   规则: Slides are draft-centric across three stages
-    slides MUST 围绕 draft 运行 input/outline/markdown 三阶段并可恢复（任一阶段中断后返回时 SHALL 能恢复到最近保存的阶段状态）。
+    slides MUST 围绕 draft 运行 input/outline/markdown 三阶段并可恢复（任一阶段中断后返回时 SHALL 能恢复到最近保存的阶段状态）。本条为 [[幻灯片工作流]] 的 canonical 定义。
 
     场景: draft-progresses-three-stages
       当 依次调用创建 draft、outline 生成与 markdown 生成端点
@@ -21,7 +21,7 @@
       那么 创建、获取、更新草稿、更新大纲、更新 Markdown 与 404 场景均按稳定合约通过
   @req:r309
   规则: SSE endpoints and events are stable
-    outline/markdown stream MUST 通过 SSE 端点流式返回，使用稳定事件集合 `progress/toolcall/done/busy/error`；MUST NOT 返回同步 JSON。
+    outline/markdown stream MUST 通过 SSE 端点流式返回，使用稳定事件集合 `progress/toolcall/done/busy/error`；MUST NOT 返回同步 JSON。本条为 [[SSE 事件流]] 的 canonical 定义。
 
     场景: sse-endpoints-and-events-stable
       当 consumeSlidesStageStream 请求 outline/markdown 的 GET stream 端点

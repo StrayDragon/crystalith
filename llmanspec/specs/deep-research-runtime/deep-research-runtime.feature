@@ -92,13 +92,33 @@
       而且 Run 进入 completed/failed/cancelled 后同一 Run 上的图只读且扩展被拒绝
   @req:r64
   规则: R2a status machine and R3b SSE
-    ResearchRun MUST 使用状态 queued|running|awaiting_confirm|completed|failed|cancelled；GET stream MUST 发出 status、graph_patch、confirm、report_ready、log、error、progress 事件（R3b）；MUST NOT 对流式推送报告正文 token。
+    ResearchRun MUST 使用状态 queued|running|awaiting_confirm|completed|failed|cancelled；GET stream MUST 发出 status、graph_patch、confirm、report_ready、log、error、progress 事件（R3b）；MUST NOT 对流式推送报告正文 token。本条同时为 [[研究运行]] 与 [[SSE 事件流]] 的 canonical 定义。
 
     场景: sse-emits-declared-events
       假如 客户端已订阅 GET Run stream 且 Run 开始推进
       当 Run 在 queued|running|awaiting_confirm|completed 状态集内迁移
       那么 stream 发出 status、graph_patch、progress、report_ready、log 等声明事件
       而且 流中不推送报告正文 token
+  @req:r511
+  规则: ResearchRun status transitions are explicit
+    本条为 [[研究运行]] 的状态迁移形态：创建即 queued；调度内核进入 running；需要确认进入 awaiting_confirm，确认后回到 running；结案成功 completed、失败 failed；协作取消进入 cancelled；终态收束。语义 canonical 见 r54/r55/r64/r65/r82。
+    @state
+    场景大纲: 研究运行状态推进
+      例子:
+        | 当前 | 触发 | 目标 |
+        | [开始] | 创建 Run | queued |
+        | queued | 调度内核 | running |
+        | running | 需要用户确认 | awaiting_confirm |
+        | awaiting_confirm | 用户确认 | running |
+        | running | 结案成功 | completed |
+        | running | 结案失败 | failed |
+        | queued | 协作取消 | cancelled |
+        | running | 协作取消 | cancelled |
+        | awaiting_confirm | 协作取消 | cancelled |
+        | completed | 收束 | [结束] |
+        | failed | 收束 | [结束] |
+        | cancelled | 收束 | [结束] |
+
   @req:r65
   规则: Cancel A1 and checkpoint CP1
     系统 MUST 提供协作 cancel：尽量落盘 checkpoint 并将状态置为 cancelled；checkpoint MUST 在每完成一图节点以及进入 awaiting_confirm 前强制落盘（CP1）。

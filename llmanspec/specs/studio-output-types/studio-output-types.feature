@@ -61,7 +61,7 @@
       而且 展开某事件详情后时间轴仍可继续浏览
   @req:r305
   规则: Studio output types are plugin-driven and discoverable with recovery hints
-    Studio 的工具输出类型集合（含输出类型选择器可选项）MUST 由 `/v2/workspace/tools` 返回的动态列表驱动；客户端 MUST NOT 依赖硬编码枚举来假设某输出类型必然存在（除 `SLIDES` 暂保留 core 内置外，其余工具输出类型 MUST 由官方插件提供）。当某输出类型不可用（插件缺失/禁用/加载失败）时，客户端 MUST 能呈现该能力不可用原因与可执行的恢复提示（例如安装/启用对应官方插件），避免“功能消失但原因不明”。
+    Studio 的工具输出类型集合（含输出类型选择器可选项）MUST 由 `/v2/workspace/tools` 返回的动态列表驱动；客户端 MUST NOT 依赖硬编码枚举来假设某输出类型必然存在（除 `SLIDES` 暂保留 core 内置外，其余工具输出类型 MUST 由官方插件提供）。当某输出类型不可用（插件缺失/禁用/加载失败）时，客户端 MUST 能呈现该能力不可用原因与可执行的恢复提示（例如安装/启用对应官方插件），避免“功能消失但原因不明”。本条为 [[工作室输出]] 的 canonical 定义。
 
     场景: output-types-driven-by-tools-list
       假如 客户端准备渲染输出类型选择器

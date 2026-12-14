@@ -13,7 +13,7 @@
       那么 全部请求路径均以"/v2"开头
   @req:r346
   规则: Non-SSE errors use unified envelope
-    非 SSE 错误响应 MUST 使用统一错误信封：`errorCode`, `message`, `details?`, `retryAfter?`。所有非 SSE 错误 MUST 经共享错误 helper（或等价入口）返回，HTTP status→errorCode 映射 MUST 来自集中映射表；MUST NOT 返回 {error: string} 等 ad-hoc 形状。
+    非 SSE 错误响应 MUST 使用统一错误信封：`errorCode`, `message`, `details?`, `retryAfter?`。所有非 SSE 错误 MUST 经共享错误 helper（或等价入口）返回，HTTP status→errorCode 映射 MUST 来自集中映射表；MUST NOT 返回 {error: string} 等 ad-hoc 形状。本条为 [[统一错误信封]] 的 canonical 定义。
 
     场景: non-sse-error-shape
       假如 一个空白笔记本

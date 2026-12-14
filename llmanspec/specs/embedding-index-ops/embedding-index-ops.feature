@@ -36,7 +36,7 @@
 
   @req:r482
   规则: Retrieval callers degrade by classification during index unavailability
-    索引不可用（rebuilding / dim_mismatch / interrupted）时：对话类调用方（QA 对话、单源问答）MUST 跳过检索并给出明确提示（no-evidence reason 透出）；以检索为硬前置的生成路径（outputs 生成、studio slides）MUST 返回明确的 409 INDEX_REBUILDING 错误；research retrieveSources 工具返回空结果集即可。MUST NOT 出现无提示的静默降级或悬挂等待。
+    索引不可用（rebuilding / dim_mismatch / interrupted）时：对话类调用方（QA 对话、单源问答）MUST 跳过检索并给出明确提示（no-evidence reason 透出）；以检索为硬前置的生成路径（outputs 生成、studio slides）MUST 返回明确的 409 INDEX_REBUILDING 错误；research retrieveSources 工具返回空结果集即可。MUST NOT 出现无提示的静默降级或悬挂等待。本条为 [[无证据原因]] 的 canonical 定义。
 
     场景: qa-answers-with-notice-during-rebuild
       假如 该笔记本索引处于 rebuilding

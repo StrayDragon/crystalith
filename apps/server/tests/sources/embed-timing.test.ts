@@ -1,4 +1,5 @@
 // covers: r259（source-ingestion-core）——向量写入完成后才置 ready、失败置 failed。
+// covers: r510（source-ingestion-core）——来源状态终态迁移：processing→ready（向量写入先于 ready）与 processing→failed；起始 processing 行由摄取流程创建，本文件未直接断言。
 // Embed timing test (c30) — verifies embedding completes before status=ready.
 //
 // Uses a call-order spy on EmbedStrategy.indexSource to prove that vectors

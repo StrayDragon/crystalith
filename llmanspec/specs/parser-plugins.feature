@@ -5,7 +5,7 @@
 
   @req:r496
   规则: File parsers are provided by plugins
-    文件解析实现 MUST 由 kind 为 parser 的插件提供；core MUST 仅保留选择、415 诊断、分块与嵌入编排，以及稳定的解析结果模型。未安装或被禁用的 parser 插件，core MUST NOT 视为可用。core-only 底线格式（txt/md/csv，见 source-ingestion-core r258）MUST 由内建 parser 插件提供，MUST NOT 再维持绕过插件注册表的平行内建注册形状。
+    文件解析实现 MUST 由 kind 为 parser 的插件提供；core MUST 仅保留选择、415 诊断、分块与嵌入编排，以及稳定的解析结果模型。未安装或被禁用的 parser 插件，core MUST NOT 视为可用。core-only 底线格式（txt/md/csv，见 source-ingestion-core r258）MUST 由内建 parser 插件提供，MUST NOT 再维持绕过插件注册表的平行内建注册形状。本条为 [[解析器插件]] 的 canonical 定义。
 
     场景: parsers-come-from-plugin-registry
       假如 内建 parser 插件与可选外部 parser 插件经同一注册表装载
