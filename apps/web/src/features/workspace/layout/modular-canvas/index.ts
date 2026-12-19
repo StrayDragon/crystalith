@@ -4,4 +4,3 @@ export { default as CommandPalette } from './CommandPalette';
 export type { CommandItem } from './CommandPalette';
 export { default as WidgetCatalog } from './WidgetCatalog';
 export { WIDGET_REGISTRY, DEFAULT_LAYOUT } from './widgetRegistry';
-export type { WidgetDef, WidgetMeta } from './types';

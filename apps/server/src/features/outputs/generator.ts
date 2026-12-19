@@ -16,7 +16,7 @@ import type { z } from 'zod';
 
 import { AppHttpError, ErrorCode } from '../../shared/errors.ts';
 
-export type { OutputMeta, RenderDescriptor };
+export type { OutputMeta };
 
 // ---------------------------------------------------------------------------
 // Render descriptors — tell frontend how to render each output type.

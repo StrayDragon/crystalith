@@ -4,4 +4,3 @@
 export { LayerProvider } from './LayerProvider';
 export { useLayer } from './useLayer';
 export { LAYER_LEVELS } from './constants';
-export type { LayerName, LayerContextValue, UseLayerResult } from './types';

@@ -5,8 +5,6 @@
 // (some sites missing `x-accel-buffering`, others missing
 // `Connection: keep-alive`). Consolidated during the elysia idiom review.
 
-export type SseFrame = (event: string, data: unknown) => string;
-
 /** Format one SSE event frame (`event:` + `data:` JSON + blank line). */
 export function sseFrame(event: string, data: unknown): string {
   return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;

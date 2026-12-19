@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import useSWR from 'swr';
 
 import { api } from '../../../../api/eden';
+import { parseServerError } from '../../../../api/parseServerError';
 import { useWorkspaceStore } from '../../shared/state/workspaceStore';
 import type { StatusLabel } from '../../shared/types';
 import { normalizeNotebook, pickDefaultNotebookId } from '../../shared/utils';
@@ -32,8 +33,7 @@ export function useNotebooks() {
     'workspace/notebooks',
     async (): Promise<Notebook[]> => {
       const { data, error } = await api.v2.notebooks.get();
-      if (error)
-        throw new Error(typeof error === 'string' ? error : typeof error === 'string' ? error : '');
+      if (error) throw new Error(parseServerError(error).message);
       return data ?? [];
     },
     {
@@ -87,14 +87,7 @@ export function useNotebooks() {
         const { data: created, error: createErr } = await api.v2.notebooks.post({
           name: DEFAULT_NOTEBOOK_NAME,
         });
-        if (createErr)
-          throw new Error(
-            typeof createErr === 'string'
-              ? createErr
-              : typeof createErr === 'string'
-                ? createErr
-                : '',
-          );
+        if (createErr) throw new Error(parseServerError(createErr).message);
         const newNotebook = created;
         await mutate(async (current) => (current ? [...current, newNotebook] : [newNotebook]), {
           revalidate: false,
@@ -145,10 +138,7 @@ export function useNotebooks() {
           { name },
           query ? { query } : undefined,
         );
-        if (error)
-          throw new Error(
-            typeof error === 'string' ? error : typeof error === 'string' ? error : '',
-          );
+        if (error) throw new Error(parseServerError(error).message);
         const newNotebook = created;
         await mutate(async (current) => (current ? [...current, newNotebook] : [newNotebook]), {
           revalidate: false,
@@ -206,10 +196,7 @@ export function useNotebooks() {
         const { data: updated, error } = await api.v2.notebooks({ nid: notebookId }).patch({
           name: trimmed,
         });
-        if (error)
-          throw new Error(
-            typeof error === 'string' ? error : typeof error === 'string' ? error : '',
-          );
+        if (error) throw new Error(parseServerError(error).message);
         const result = updated;
         const normalized = normalizeNotebook(result);
         await mutate(
@@ -236,10 +223,7 @@ export function useNotebooks() {
       if (connectionState !== 'live') return false;
       try {
         const { error } = await api.v2.notebooks({ nid: notebookId }).delete();
-        if (error)
-          throw new Error(
-            typeof error === 'string' ? error : typeof error === 'string' ? error : '',
-          );
+        if (error) throw new Error(parseServerError(error).message);
         await mutate(async (current) => current?.filter((item) => item.id !== notebookId) ?? [], {
           revalidate: false,
         });

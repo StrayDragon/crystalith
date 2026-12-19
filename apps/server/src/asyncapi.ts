@@ -8,7 +8,7 @@
 // 文案约定与 OpenAPI 一致：中文、干脆，写稳定业务语义；不写 REST/状态码废话。
 import { SERVER_VERSION } from './shared/version.ts';
 
-export interface AsyncApiChannel {
+interface AsyncApiChannel {
   name: string;
   description: string;
   address: string;

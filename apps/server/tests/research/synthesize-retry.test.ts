@@ -249,7 +249,7 @@ describe('validateAndBindCitations (unit)', () => {
 });
 
 describe('research synthesize + retry)', () => {
-  it('create persists modelId and GET exposes failureReason alias', async () => {
+  it('create persists modelId', async () => {
     const res = await app.handle(
       new Request(`${BASE}/v2/notebooks/${notebookId}/research`, {
         method: 'POST',
@@ -348,12 +348,12 @@ describe('research synthesize + retry)', () => {
       await app.handle(new Request(`${BASE}/v2/notebooks/${notebookId}/research/${created.id}`))
     ).json()) as {
       failureReason?: string | null;
-      errorMessage?: string | null;
       report: unknown;
       evidences: unknown[];
     };
-    expect(isSynthesizeFailureReason(failed.failureReason ?? failed.errorMessage)).toBe(true);
-    expect(String(failed.failureReason ?? failed.errorMessage)).toContain(SYNTHESIZE_FAILED_PREFIX);
+    expect('errorMessage' in failed).toBe(false);
+    expect(isSynthesizeFailureReason(failed.failureReason)).toBe(true);
+    expect(String(failed.failureReason)).toContain(SYNTHESIZE_FAILED_PREFIX);
     expect(failed.report).toBeNull();
 
     // retry rejects wrong state is covered below; here flip mode and retry

@@ -11,9 +11,9 @@ import type { LabNodeActionProposal } from './model/nodeChatTypes';
 import { fixtureTypewriter, proposeNodeChatTurn } from './model/proposeNodeChatTurn';
 import type { LabNode, LabPhase } from './model/types';
 
-export type ChatRole = 'user' | 'assistant' | 'system';
+type ChatRole = 'user' | 'assistant' | 'system';
 
-export interface NodeChatMessage {
+interface NodeChatMessage {
   id: string;
   role: ChatRole;
   text: string;

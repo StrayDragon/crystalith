@@ -7,8 +7,4 @@
 
 import zh from './zh/index.json' with { type: 'json' };
 
-export type BaseLocale = 'zh';
-
-export type Locales = 'zh';
-
 export type Translation = Record<keyof typeof zh, string>;

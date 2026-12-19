@@ -5,7 +5,7 @@ const THEME_TRANSITION_CLASS = 'theme-transition';
 const THEME_TRANSITION_DURATION = 220;
 
 export type ThemeMode = 'light' | 'dark' | 'system';
-export type ResolvedTheme = 'light' | 'dark';
+type ResolvedTheme = 'light' | 'dark';
 
 function getMatchMedia(): MediaQueryList | null {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {

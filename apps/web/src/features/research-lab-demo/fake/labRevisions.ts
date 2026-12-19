@@ -28,7 +28,7 @@ export interface LabRevision {
   graph: LabRevisionGraphSlice;
 }
 
-export interface LabRevisionStore {
+interface LabRevisionStore {
   notebookId: number;
   scenarioId: string;
   activeId: string | null;

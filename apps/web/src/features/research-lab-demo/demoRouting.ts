@@ -54,5 +54,4 @@ export {
   persistLabSessionSnapshot,
   readLabSessionSnapshot,
   readPersistedLabScenarioId,
-  type LabSessionSnapshot,
 } from './labSession';

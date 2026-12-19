@@ -4,7 +4,7 @@
 // AI SDK / LLM / embedding providers are intentionally NOT wired here.
 import { getProxySettings, type ProxySettings } from '../config.ts';
 
-export type OutboundFetchInit = RequestInit & {
+type OutboundFetchInit = RequestInit & {
   /** Bun extension — set by outboundFetch when proxy applies. */
   proxy?: string | { url: string; headers?: HeadersInit };
 };

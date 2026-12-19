@@ -158,4 +158,3 @@ export const RootConfigSchema = z.object({
     ),
   ),
 });
-export type RootConfig = z.infer<typeof RootConfigSchema>;

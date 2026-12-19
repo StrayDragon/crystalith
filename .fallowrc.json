@@ -8,6 +8,7 @@
     "scripts/*.{ts,js}",
     "e2e/*.{ts,js}",
     "apps/web/scripts/*.{js,ts}",
+    "apps/web/rstest.config.ts",
     "apps/web/rstest.setup.ts",
     "apps/web/src/test-utils/**/*.{ts,tsx}",
     // rstest 测试文件：fallow 未自动识别该 runner 的入口（109 个测试文件曾被

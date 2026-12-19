@@ -13,9 +13,6 @@ import type { SourceSortBy, SourceSortOrder, SourceUploadItem } from '../useSour
 
 export type ExtractorType = ExtractorInfo['type'];
 
-const SEARCH_ENGINE_WEB = 'Web' as const;
-export type SearchEngine = typeof SEARCH_ENGINE_WEB;
-
 export interface SourcesPanelProps {
   sources: SourceItem[];
   onUpload: (input: File | File[] | FileList | null) => void;

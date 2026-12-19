@@ -29,11 +29,6 @@ async function checkTriggerConflict(trigger: string, excludeId?: number): Promis
   if (BUILTIN_TRIGGERS.has(normalized)) {
     return `Trigger '${trigger}' conflicts with a built-in preset`;
   }
-  const dupQuery = db().select().from(promptPresets);
-  // no-op filter; we check below
-  const dup = excludeId
-    ? await client().all(dupQuery.where(eq(promptPresets.id, excludeId)))
-    : await client().all(dupQuery);
   // Check all customs (excluding self if PATCH)
   const customs = await client().all(db().select().from(promptPresets));
   const conflict = customs.find(
@@ -42,8 +37,6 @@ async function checkTriggerConflict(trigger: string, excludeId?: number): Promis
   if (conflict) {
     return `Trigger '${trigger}' already exists`;
   }
-  // suppress unused
-  void dup;
   return null;
 }
 

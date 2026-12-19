@@ -3,6 +3,7 @@ import { useCallback } from 'react';
 import useSWR from 'swr';
 
 import { api } from '../../../../api/eden';
+import { parseServerError } from '../../../../api/parseServerError';
 
 // Prompt presets hook — CRUD over /v2/prompt-presets via eden treaty.
 //
@@ -13,7 +14,7 @@ import { api } from '../../../../api/eden';
 // Builtin presets are not surfaced in v2; `builtinPresets` stays empty.
 const SWR_KEY = 'workspace/prompt-presets';
 
-export interface PromptPresetItem {
+interface PromptPresetItem {
   presetId: number | null;
   trigger: string;
   description: string | null;
@@ -47,8 +48,7 @@ export function usePromptPresets(_options?: { enabled?: boolean }) {
     SWR_KEY,
     async (): Promise<PromptPresetItem[]> => {
       const { data, error } = await api.v2['prompt-presets'].get();
-      if (error)
-        throw new Error(typeof error === 'string' ? error : typeof error === 'string' ? error : '');
+      if (error) throw new Error(parseServerError(error).message);
       return (data ?? []).map(normalizePreset);
     },
     { revalidateOnFocus: false },
@@ -74,8 +74,7 @@ export function usePromptPresets(_options?: { enabled?: boolean }) {
         systemPrompt: payload.systemPrompt,
         enabled: payload.enabled ?? true,
       });
-      if (error)
-        throw new Error(typeof error === 'string' ? error : typeof error === 'string' ? error : '');
+      if (error) throw new Error(parseServerError(error).message);
       if (!data || !('id' in data)) throw new Error('prompt-preset create failed');
       const created = normalizePreset(data);
       await mutate(async (current) => [...(current ?? []), created], {
@@ -103,8 +102,7 @@ export function usePromptPresets(_options?: { enabled?: boolean }) {
       if (payload.enabled !== undefined) body.enabled = payload.enabled;
 
       const { data, error } = await api.v2['prompt-presets']({ id: presetId }).patch(body);
-      if (error)
-        throw new Error(typeof error === 'string' ? error : typeof error === 'string' ? error : '');
+      if (error) throw new Error(parseServerError(error).message);
       if (!data || !('id' in data)) throw new Error('prompt-preset update failed');
       const updated = normalizePreset(data);
       await mutate(
@@ -119,8 +117,7 @@ export function usePromptPresets(_options?: { enabled?: boolean }) {
   const deleteCustomPreset = useCallback(
     async (presetId: number) => {
       const { error } = await api.v2['prompt-presets']({ id: presetId }).delete();
-      if (error)
-        throw new Error(typeof error === 'string' ? error : typeof error === 'string' ? error : '');
+      if (error) throw new Error(parseServerError(error).message);
       await mutate(async (current) => current?.filter((p) => p.presetId !== presetId) ?? [], {
         revalidate: false,
       });
