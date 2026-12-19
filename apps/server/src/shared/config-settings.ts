@@ -407,7 +407,7 @@ export const OptionalServicesSchema = z.object({
  * `searchWeb`). Empty host → disabled in diagnostics and web search.
  */
 export function getOptionalServices(): OptionalServicesConfig {
-  // Still parse yaml so unknown keys / redis stubs stay valid against RootConfig.
+  // Still parse yaml so unknown keys / redis stubs stay valid against RootConfigSchema.
   parseSection(OptionalServicesSchema, config().raw.optional_services);
   const host = getSearxngHost();
   const timeoutMs = getSearchSettings().searxng.timeout ?? 10_000;

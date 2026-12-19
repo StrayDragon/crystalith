@@ -151,8 +151,8 @@ plugins:
   `pluginHint: parser-docx`
 - **形态**：mammoth（纯 JS）把 Word MIME / `.docx` 转为可检索 markdown 正文；
   旧 `.doc` 不承诺。未安装或 `plugins.disabled` 命中 → 稳定 415
-- **开发故事**：monorepo 内 `packages/plugin-parser-docx`，根 `workspace:*`
-  依赖 → discovery 命中。免启服调试：
+- **开发故事**：monorepo 内 `packages/plugin-parser-docx`，由 `apps/server`
+  `workspace:*` 依赖 → discovery 命中。免启服调试：
   `bun packages/plugin-parser-docx/scripts/try.ts path/to/file.docx`
 
 ### 后续梯队（按序）

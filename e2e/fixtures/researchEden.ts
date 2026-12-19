@@ -12,7 +12,7 @@ type ResearchRunBody = {
   report?: { title?: string } | null;
   searchesUsed?: number;
   maxSearches?: number;
-  errorMessage?: string | null;
+  failureReason?: string | null;
 };
 
 /** c100 L6: attach run JSON + URL + screenshot for agent/human triage. */
@@ -55,7 +55,7 @@ export async function attachResearchDiagnostics(
         edgeCount: body.edges?.length ?? 0,
         searchesUsed: body.searchesUsed,
         maxSearches: body.maxSearches,
-        errorMessage: body.errorMessage ?? null,
+        failureReason: body.failureReason ?? null,
         reportTitle: body.report?.title ?? null,
         nodes: body.nodes?.map((n) => ({ id: n.id, role: n.role, title: n.title })),
         edges: body.edges?.map((e) => ({
