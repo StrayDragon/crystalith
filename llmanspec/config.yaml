@@ -12,3 +12,13 @@ change_id:
 specs:
   check_command: 'bun test apps/server/tests/bdd/run.test.ts'
   check_dangling_bdd_command: 'bun scripts/check-bdd-dangling.ts'
+  # 全仓代码锚点门禁：validate --check 自动校验 @llmanspec:req: 锚点。
+  # 忽略非代码文档与生成的迁移快照，避免示例文本或派生内容触发误报。
+  anchors:
+    enabled: true
+    roots:
+      - .
+    ignore:
+      - .agents
+      - docs
+      - apps/server/drizzle
