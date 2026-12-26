@@ -1,17 +1,18 @@
 {
-  "version": 1,
   "skills": {
     "ai-sdk": {
+      "commit": "731e76e439cce73d988f1bfee2e9ceea47f5e802",
+      "computedHash": "dc62304b7b4f4def3be201f2e9b066c1e5f47420b38cef82c2b06b14c267dd84",
+      "skillPath": "skills/ai-sdk/SKILL.md",
       "source": "vercel/ai",
-      "sourceType": "github",
-      "skillPath": "skills/use-ai-sdk/SKILL.md",
-      "computedHash": "da25c27a274ef2b71017c255f95a26350d2519765a75cb54ee1a37872b121dab"
+      "sourceType": "github"
     },
     "elysiajs": {
-      "source": "elysiajs/skills",
-      "sourceType": "github",
+      "computedHash": "55268e69a2c766ed67e56a0db57544f60cc52dba0c7f024a974baf965e525e1b",
       "skillPath": "elysia/SKILL.md",
-      "computedHash": "55268e69a2c766ed67e56a0db57544f60cc52dba0c7f024a974baf965e525e1b"
+      "source": "elysiajs/skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

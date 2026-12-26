@@ -5,6 +5,9 @@
 // Extracts: title, content (markdown-like cleaned text), and optional meta
 // tags for author, date, language.
 import { Readability } from '@mozilla/readability';
+// Known issue (bun audit): cheerio@1.2.0 pins css-what@^6 / domutils@^3 /
+// parse5@^7 (GHSA-4x64-245j-54h4, GHSA-42h4-gpjh-8xhf, GHSA-wp8c-jm64-5g84).
+// Recovery: upgrade cheerio once it allows css-what ^8 / domutils ^4.1, re-run audit.
 import * as cheerio from 'cheerio';
 import { JSDOM } from 'jsdom';
 

@@ -1,6 +1,7 @@
 import { Readability } from '@mozilla/readability';
 // HTML parser using cheerio + @mozilla/readability.
 // Extracts main content from HTML documents for clean text extraction.
+// cheerio upstream advisory notes: see shared/extraction/readability.ts.
 import * as cheerio from 'cheerio';
 import { JSDOM } from 'jsdom';
 
