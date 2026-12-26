@@ -48,7 +48,7 @@ if (!fs.existsSync(bin)) {
   process.exit(1);
 }
 
-// Slidev 52 defaults host to "localhost" (often [::1] only). Passing
+// Slidev defaults host to "localhost" (often [::1] only). Passing
 // --remote unlocks --bind; use empty password so it does NOT call
 // public-ip (that lookup times out offline and kills the process).
 // --base /slidev/ matches the same-origin iframe path used by Studio.

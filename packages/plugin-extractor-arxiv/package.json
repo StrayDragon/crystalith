@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@crystalith/shared": "workspace:*",
-    "unpdf": "^1.9.1",
+    "unpdf": "^3.1.0",
     "zod": "^4.6.7"
   }
 }

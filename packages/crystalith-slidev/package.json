@@ -10,7 +10,7 @@
     "ensure-preview": "bun scripts/ensure-preview.mjs"
   },
   "devDependencies": {
-    "@slidev/cli": "52.18.0",
+    "@slidev/cli": "53.5.2",
     "@slidev/theme-default": "0.25.0"
   }
 }
