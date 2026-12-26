@@ -74,8 +74,6 @@
     "promise/always-return": "off",
 
     // –– off (noisy / not applicable) ––
-    "eslint/max-lines": "off",
-    "eslint/max-depth": "off",
     "eslint/require-await": "off",
     "eslint/no-await-in-loop": "off",
     "eslint/sort-vars": "off",

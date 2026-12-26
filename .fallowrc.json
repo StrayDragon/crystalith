@@ -28,6 +28,10 @@
     // Hide pair-only clones; focus on widespread copy-paste
     // worth refactoring. Lower to 2 to report every duplicate pair.
     "minOccurrences": 3
+    // 已知接受克隆（F 类评估后保留，fallow duplication 持续可见）：
+    // scripts 三门禁脚本的递归 list walker（standalone 惯例，抽共享模块耦合成本 > 收益）；
+    // DemoLabReportPage 内 persistLabSessionSnapshot 三处同形调用（demo 范围，
+    // 字段完整性由 LabSessionSnapshot 类型强制同步，抽取仅省可读性）。
     // Common additions (uncomment to enable):
     // "ignore": [
     //   "**/lib/**",          // for repos that publish transpiled output to lib/
