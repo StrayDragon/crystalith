@@ -146,7 +146,7 @@ audit-fallow:
 # 架构图 gate：循环依赖（全量二值检查，无存量债问题，恒可 gate）+ 边界（已配置时）。
 # 0.2s 级；新增环立即红。boundary rules 未配置前该段自动空转。
 audit-fallow-arch:
-    @bun run fallow architecture --cycles {{ _qfallow }}
+    @bun run fallow architecture --only-rules cycles {{ _qfallow }}
 
 # Type-aware linting (oxlint with tsconfig) — advisory; NOT part of `just qa`
 # (pre-existing errors, especially in test files). Run manually before large PRs.

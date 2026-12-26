@@ -187,10 +187,3 @@ export const TestIds = {
   // Citations (existing)
   citationPopover: 'citation-popover',
 } as const;
-
-export type TestId = (typeof TestIds)[keyof typeof TestIds];
-
-/** Spread onto JSX: <button {...tid(TestIds.chatSend)} /> */
-export function tid(id: TestId | string): { 'data-testid': string } {
-  return { 'data-testid': id };
-}

@@ -1,5 +1,4 @@
 /* eslint-disable eslint/max-classes-per-file -- DOM polyfill stubs inherently need several classes */
-// fallow-ignore-file unused-file -- rstest setupFiles 运行时入口，静态图不可达
 import { afterAll, afterEach, beforeAll, expect } from '@rstest/core';
 // jest-dom adds custom jest matchers for asserting on DOM nodes.
 // allows you to do things like:

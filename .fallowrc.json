@@ -24,7 +24,7 @@
   "workspaces": {
     "patterns": ["apps/server", "apps/web", "packages/*", "e2e"]
   },
-  "duplicates": {
+  "duplication": {
     // Hide pair-only clones; focus on widespread copy-paste
     // worth refactoring. Lower to 2 to report every duplicate pair.
     "minOccurrences": 3
@@ -37,10 +37,26 @@
     // ]
   },
   "rules": {
-    "unused-dependencies": "warn"
+    // fallow v4 把以下规则默认降为 warn；为保持 v3 门禁强度钉回 error（migrate v4 required step）。
+    "duplicate-export": "error",
+    "dynamic-segment-name-conflict": "error",
+    "high-cognitive-complexity": "error",
+    "high-crap-score": "error",
+    "high-cyclomatic-complexity": "error",
+    "misconfigured-dependency-override": "error",
+    "route-collision": "error",
+    "unresolved-catalog-reference": "error",
+    "unresolved-import": "error",
+    "unused-class-member": "error",
+    "unused-enum-member": "error",
+    "unused-dependency": "warn",
+    // v4 新检出从未被按名 import 的导出类型（多为经推断使用的 API 参数类型），保留 warn 可见性不作门禁。
+    "unused-type": "warn"
   },
   // 跨 workspace Eden treaty 无法静态追踪；@ai-sdk/* 已在 providers.ts 静态 import
-  "ignoreDependencies": ["@elysiajs/eden"],
+  // @slidev/cli 与 theme-default 由 crystalith-slidev 的 dev.mjs 以路径字符串 spawn
+  // 并经 ensure-preview.mjs 符号链接供 Slidev 解析主题，静态 import 图不可见。
+  "ignoreDependencies": ["@elysiajs/eden", "@slidev/cli", "@slidev/theme-default"],
 
   "ignoreExports": [
     {
