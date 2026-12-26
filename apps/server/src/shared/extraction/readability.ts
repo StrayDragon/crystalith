@@ -37,12 +37,29 @@ export const readabilityExtractor: Extractor = {
     }
     const html = await res.text();
 
-    const dom = new JSDOM(html, { url });
-    const reader = new Readability(dom.window.document);
-    const article = reader.parse();
-
-    // Extract meta tags with cheerio.
+    // Extract meta tags with cheerio (loaded first: also the fallback text
+    // source when JSDOM/Readability is unavailable — see guard below).
     const $ = cheerio.load(html);
+
+    // Known env gap (same as features/sources/parsers/html.ts): jsdom 31's
+    // constructor unconditionally calls undici's `interceptors.decompress`,
+    // which Bun's built-in undici lacks (observed on Bun 1.4.5), so
+    // `new JSDOM` can throw before parsing. Readability is best-effort:
+    // on failure the cheerio body text below is used instead of failing
+    // the whole extraction (the chain treats empty content as failure).
+    // Recovery: drop this guard once Bun's built-in undici ships `decompress`.
+    let article: ReturnType<InstanceType<typeof Readability>['parse']> = null;
+    let jsdomFailed = false;
+    try {
+      const dom = new JSDOM(html, { url });
+      article = new Readability(dom.window.document).parse();
+    } catch {
+      // Env-gap failure only (above). A null article from a working
+      // Readability parse is NOT a failure here: content stays '' so the
+      // extractor chain fails over to jina/firecrawl, as before.
+      jsdomFailed = true;
+      article = null;
+    }
     const author =
       $('meta[name="author"]').attr('content') ??
       $('meta[property="article:author"]').attr('content');
@@ -56,7 +73,9 @@ export const readabilityExtractor: Extractor = {
 
     return {
       title: article?.title ?? url,
-      content: article?.textContent ?? '',
+      // Cheerio body-text fallback only when JSDOM itself failed (guard
+      // above); a working parse with no article keeps '' → chain failover.
+      content: article?.textContent ?? (jsdomFailed ? $('body').text().trim() : ''),
       author: author ?? undefined,
       publishedDate: publishedDate ?? undefined,
       description: description ?? undefined,

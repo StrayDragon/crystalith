@@ -6,6 +6,7 @@ import * as cheerio from 'cheerio';
 // jsdom 31 runtime / @types/jsdom 30 lag: see shared/extraction/readability.ts.
 import { JSDOM } from 'jsdom';
 
+import { logger } from '../../../shared/logger.ts';
 import type { Parser, ParseResult } from '../parser-registry';
 
 export const htmlParser: Parser = {
@@ -16,15 +17,33 @@ export const htmlParser: Parser = {
   async parse(buf: Uint8Array, _filename?: string): Promise<ParseResult> {
     const html = new TextDecoder().decode(buf);
 
-    // Try readability first for article extraction
-    const dom = new JSDOM(html);
-    const reader = new Readability(dom.window.document);
-    const article = reader.parse();
+    // Try readability first for article extraction. A JSDOM/Readability
+    // failure must not fail the whole parse: the cheerio fallback below
+    // already yields body text, so readability is best-effort only.
+    // Known env gap: jsdom 31's constructor unconditionally calls undici's
+    // `interceptors.decompress`, which Bun's built-in `undici` lacks
+    // (observed on Bun 1.4.5: interceptors are redirect/retry/dump only),
+    // so `new JSDOM` throws before parsing reaches the fallback.
+    // Recovery: drop this guard once Bun's built-in undici ships
+    // `decompress` (or jsdom stops requiring it) — verify via the
+    // parser-selection and upload-contract r292 tests.
+    let text: string | undefined;
+    let title: string | undefined;
+    try {
+      const dom = new JSDOM(html);
+      const reader = new Readability(dom.window.document);
+      const article = reader.parse();
+      // Title is metadata independent of body emptiness (pre-guard behavior:
+      // article?.title was taken unconditionally).
+      title = article?.title ?? undefined;
+      if (article?.textContent) {
+        text = article.textContent;
+      }
+    } catch (error) {
+      logger.warn('[html] readability extraction unavailable, falling back to cheerio:', error);
+    }
 
-    let text: string;
-    if (article?.textContent) {
-      text = article.textContent;
-    } else {
+    if (!text) {
       // Fallback to cheerio body text
       const $ = cheerio.load(html);
       text = $('body').text().replaceAll(/\s+/gu, ' ').trim();
@@ -33,7 +52,7 @@ export const htmlParser: Parser = {
     return {
       text,
       metadata: {
-        title: article?.title ?? undefined,
+        title,
       },
     };
   },
