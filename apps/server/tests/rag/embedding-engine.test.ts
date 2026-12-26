@@ -112,7 +112,7 @@ describe('embedding-engine r477 dimension assertion', () => {
     const { model } = createFakeEmbedModel(5);
     const engine = createEmbeddingEngine(model, { dims: 4, modalities: ['text'] });
 
-    expect(engine.embedQuery('x')).rejects.toThrow(/声明 4 维.*实际返回 5 维/);
+    await expect(engine.embedQuery('x')).rejects.toThrow(/声明 4 维.*实际返回 5 维/);
   });
 
   it('document mismatch throws with declared and actual dims', async () => {
@@ -120,7 +120,7 @@ describe('embedding-engine r477 dimension assertion', () => {
     const { model, sentBatches } = createFakeEmbedModel(5);
     const engine = createEmbeddingEngine(model, { dims: 4, modalities: ['text'] });
 
-    expect(engine.embedDocuments(['甲', '乙'])).rejects.toThrow(/声明 4 维.*实际返回 5 维/);
+    await expect(engine.embedDocuments(['甲', '乙'])).rejects.toThrow(/声明 4 维.*实际返回 5 维/);
     // The provider was called once (and recorded), but the engine surfaced no
     // vectors — callers cannot persist a mismatched batch.
     expect(sentBatches).toHaveLength(1);

@@ -123,7 +123,7 @@ describe('extractor-arxiv behavior', () => {
       dataRoot: '/tmp',
       fetch: stubFetch('oops', 500),
     });
-    expect(impl.extract('https://arxiv.org/abs/1706.03762', {})).rejects.toThrow(
+    await expect(impl.extract('https://arxiv.org/abs/1706.03762', {})).rejects.toThrow(
       /arXiv API returned 500/,
     );
   });
