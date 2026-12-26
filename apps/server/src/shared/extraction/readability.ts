@@ -9,6 +9,10 @@ import { Readability } from '@mozilla/readability';
 // parse5@^7 (GHSA-4x64-245j-54h4, GHSA-42h4-gpjh-8xhf, GHSA-wp8c-jm64-5g84).
 // Recovery: upgrade cheerio once it allows css-what ^8 / domutils ^4.1, re-run audit.
 import * as cheerio from 'cheerio';
+// Known issue: jsdom runtime is 31.x but @types/jsdom's latest on npm is still
+// 30.0.0 (DT has not published 31 types); typecheck runs against the previous
+// major's definitions (current JSDOM usage is compatible).
+// Recovery: upgrade @types/jsdom to 31 in server+web once published, re-run typecheck.
 import { JSDOM } from 'jsdom';
 
 import { getSecurityPolicy } from '../config.ts';

@@ -90,6 +90,5 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
-  },
-  "packageManager": "bun@1.5.0"
+  }
 }

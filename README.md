@@ -65,7 +65,7 @@ Crystalith 是一个本地优先的笔记本研究和提炼应用：每个笔记
 
 ## 快速开始
 
-环境要求：[Bun](https://bun.sh) ≥ 1.4；`bun run dev` 需 overmind + tmux（也可分别启动）。
+环境要求：[Bun](https://bun.sh) ≥ 1.4（仓库锁定 1.5.0，见 `.bun-version`）、Node 26（见 `.node-version`）；`bun run dev` 需 overmind + tmux（也可分别启动）。
 
 ```bash
 git clone https://github.com/StrayDragon/crystalith && cd crystalith

@@ -3,6 +3,7 @@ import { Readability } from '@mozilla/readability';
 // Extracts main content from HTML documents for clean text extraction.
 // cheerio upstream advisory notes: see shared/extraction/readability.ts.
 import * as cheerio from 'cheerio';
+// jsdom 31 runtime / @types/jsdom 30 lag: see shared/extraction/readability.ts.
 import { JSDOM } from 'jsdom';
 
 import type { Parser, ParseResult } from '../parser-registry';
