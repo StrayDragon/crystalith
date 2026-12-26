@@ -1,5 +1,5 @@
 # language: zh-CN
-# purpose: 定义 Crystalith v2 可选中文 BDD：Gherkin runner + bun test，覆盖已对齐的 CRUD 子集；LLM/插件域可 SKIP。BDD 不在 just qa 主门禁内。
+# purpose: 定义 Crystalith v2 可选中文 BDD：Gherkin runner + bun test，覆盖已对齐的 CRUD 子集；LLM/插件域可 SKIP。BDD 不在 bun run qa 主门禁内。
 
 功能: bdd-test-harness
 
@@ -23,18 +23,18 @@
       而且 活跃域与跳过白名单在运行器中明示
   @req:r20
   规则: BDD 为可选回归入口
-    MUST 提供 just test-bdd（或等价 BDD 运行命令），作为已对齐 CRUD 子集的可选回归入口；在 skip 集合显著缩小前，BDD 不进入 just qa / pre-commit 硬性门禁——门禁组成的 canonical 归属见 quality-and-regression r_bdd_optional。
+    MUST 提供 bun run test:bdd（或等价 BDD 运行命令），作为已对齐 CRUD 子集的可选回归入口；在 skip 集合显著缩小前，BDD 不进入 bun run qa / pre-commit 硬性门禁——门禁组成的 canonical 归属见 quality-and-regression r_bdd_optional。
 
-    场景: just-test-bdd-runs-aligned-crud-surface
-      假如 仓库 justfile 定义 test-bdd
-      当 运行 just test-bdd
+    场景: test:bdd-runs-aligned-crud-surface
+      假如 仓库 package.json 定义 test:bdd
+      当 运行 bun run test:bdd
       那么 BDD 套件执行且退出码为 0
-      而且 BDD 不在 just qa 硬性门禁内
+      而且 BDD 不在 bun run qa 硬性门禁内
   @req:r21
   规则: Cross-module integration tests exist
-    系统 MUST 在 server 集成测试目录提供关键路径集成覆盖；该目录进入 just test 与 just qa 门禁的归属见 quality-and-regression r216/r219（canonical）。
+    系统 MUST 在 server 集成测试目录提供关键路径集成覆盖；该目录进入 bun run test 与 bun run qa 门禁的归属见 quality-and-regression r216/r219（canonical）。
 
-    场景: integration-coverage-in-just-test-gate
+    场景: integration-coverage-in-test-gate
       假如 server 测试目录含集成用例（setupIntegrationEnv）
-      当 运行 just test
+      当 运行 bun run test
       那么 集成测试通过且计入门禁

@@ -13,7 +13,7 @@
     "test": "bun test",
     "typecheck": "tsc --noEmit",
     "lint": "echo '@crystalith/server lint is managed by root; run bun lint from repo root'",
-    "format": "echo '@crystalith/server format is managed by root; run bun format from repo root'",
+    "format": "echo '@crystalith/server format is managed by root; run bun run format:check from repo root'",
     "format:check": "echo '@crystalith/server format:check is managed by root; run bun format:check from repo root'",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",

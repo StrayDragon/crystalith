@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 // Compute the next `v<base>-pre.N` tag from existing git tags and create it
-// at HEAD — the counter behind `just release-next-pre`.
+// at HEAD — the counter behind `bun run release:next-pre`.
 //
 // SemVer pre-release identifiers sort correctly out of the box
 // (2.0.0-pre.1 < 2.0.0-pre.2 < 2.0.0-rc.1 < 2.0.0), and the Release workflow
@@ -83,7 +83,7 @@ if (baseArg !== undefined) {
     .at(-1);
   if (!highest) {
     console.error(
-      '[next-pre-tag] no existing v*-pre* tags to derive a base from — pass one explicitly, e.g. `just next-pre 2.0.0`',
+      '[next-pre-tag] no existing v*-pre* tags to derive a base from — pass one explicitly, e.g. `bun run release:next-pre -- 2.0.0`',
     );
     process.exit(1);
   }

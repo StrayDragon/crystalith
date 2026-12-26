@@ -38,7 +38,7 @@ Crystalith 是一个本地优先的笔记本研究和提炼应用：每个笔记
   </tr>
 </table>
 
-<!-- 演示 mp4 不入库（docs/demo-*.mp4）。重录：just dev 后 bun e2e/capture-demo.ts，再 e2e/build-demo-media.sh；上传 user-attachments 后替换上表 src。 -->
+<!-- 演示 mp4 不入库（docs/demo-*.mp4）。重录：bun run dev 后 bun e2e/capture-demo.ts，再 e2e/build-demo-media.sh；上传 user-attachments 后替换上表 src。 -->
 
 数据落在单个本地 SQLite 文件里，模型走你自己的 OpenAI 兼容网关（llama.cpp / Ollama / vLLM / 云 API 均可）——资料和 key 都不经过第三方。
 
@@ -99,7 +99,7 @@ bun run dev:web      # 仅前端 :3000
 
 ## 部署
 
-**发布压缩包**（推荐）— `just release` 在 `target/release/` 产出当前平台的
+**发布压缩包**（推荐）— `bun run release` 在 `target/release/` 产出当前平台的
 `crystalith-server-<版本>-<系统>-<架构>.tar.gz`：
 
 ```text
@@ -121,15 +121,15 @@ CL_CHAT_MODEL=… CL_CHAT_API_BASE=… ./crystalith-server   # :8032，API + Web
 - **Slidev 幻灯片**：server 自动探测预览进程（`slides_preview.base_url`，默认 `http://127.0.0.1:3030`，env `CL_SLIDEV_BASE_URL` 覆盖）；不可达时 Studio 生成入口自动移除 SLIDES 选项，原因与恢复提示见「诊断」面板。需要幻灯片能力时，把 base_url 指向任一可达的 Slidev 实例即可。
 - 当前发布目标：**Linux x64 / arm64**（由 tag 驱动的 Release 工作流原生构建并逐平台冒烟，推送 `v*.*.*` tag 即自动发版）。macOS / Windows 产物暂缓：Bun 编译产物在 macOS 链接的 Apple SQLite 禁用扩展加载，向量检索不可用（见 [AGENTS.md](AGENTS.md) 的「Distribution」）；Windows 待排查。
 
-**从源码运行**：`bun run build`（前端）+ `just build-binary`（编译二进制），运行方式同上。
+**从源码运行**：`bun run build`（前端）+ `bun run build:binary`（编译二进制），运行方式同上。
 
 ## 开发
 
 ```bash
-just test        # server + shared 单测（bun test，--parallel 逐文件隔离）
-just test-web    # 前端 Rstest
-just e2e         # Playwright @p0 关键路径（全程 mock 网关，可离线）
-just qa          # typecheck + lint + format + schema 漂移 + 全部测试 —— PR 门禁
+bun run test        # server + shared 单测（bun test，--parallel 逐文件隔离）
+bun run test:web    # 前端 Rstest
+bun run e2e         # Playwright @p0 关键路径（全程 mock 网关，可离线）
+bun run qa          # typecheck + lint + format + schema 漂移 + 全部测试 —— PR 门禁
 ```
 
 技术栈：Bun · Elysia（Eden RPC 端到端类型安全）· Drizzle ORM · sqlite-vec · Vercel AI SDK v7 · Zod 合约 SSOT（`packages/shared`）· React + Rsbuild。分发边界与 agent 约定见 [AGENTS.md](AGENTS.md)。

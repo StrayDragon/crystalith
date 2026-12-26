@@ -25,7 +25,7 @@
     "test-mock-report-check": "node ./scripts/test_mock_report.mjs --check-mock-reasons",
     "pretypecheck": "bash ../../scripts/ensure_frontend_web_ready.sh",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "format": "echo 'crystalith-web format is managed by root; run bun format from repo root'",
+    "format": "echo 'crystalith-web format is managed by root; run bun run format:check from repo root'",
     "format:check": "echo 'crystalith-web format:check is managed by root; run bun format:check from repo root'"
   },
   "dependencies": {

@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "./app.schema.gen.json",
   "title": "Crystalith v2 Configuration Schema",
-  "description": "Auto-generated JSON Schema for config/app.yaml. DO NOT EDIT MANUALLY — update Zod schemas in apps/server/src/shared/config.ts and run `just gen-app-schema`.",
+  "description": "Auto-generated JSON Schema for config/app.yaml. DO NOT EDIT MANUALLY — update Zod schemas in apps/server/src/shared/config.ts and run `bun run gen:app-schema`.",
   "type": "object",
   "properties": {
     "app": {

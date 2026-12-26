@@ -40,11 +40,11 @@ function generateBuildRunExample(descriptors: EnvEntryDescriptor[]): string {
   lines.push('# Crystalith v2 Environment Configuration');
   lines.push('#');
   lines.push('# Auto-generated from packages/shared/src/schemas/env.ts.');
-  lines.push('# DO NOT EDIT MANUALLY — edit the schema and run `just gen-env-examples`.');
+  lines.push('# DO NOT EDIT MANUALLY — edit the schema and run `bun run gen:env-examples`.');
   lines.push('# ============================================================================');
   lines.push('#');
   lines.push('# Quick start:  cp .env.example .env');
-  lines.push('# Then:         just dev   # overmind: server :8032 + web :3000 + slidev :3030');
+  lines.push('# Then:         bun run dev   # overmind: server :8032 + web :3000 + slidev :3030');
   lines.push('# Requires:     overmind + tmux on PATH');
   lines.push('# ============================================================================');
   lines.push('#');
@@ -119,14 +119,16 @@ function main(): void {
       const existing = readFileSync(BUILD_RUN_FILE, 'utf-8');
       if (existing !== buildRunContent) {
         console.error(
-          '[check] .env.example differs from SSOT — run `just gen-env-examples` to regenerate',
+          '[check] .env.example differs from SSOT — run `bun run gen:env-examples` to regenerate',
         );
         hasDiff = true;
       } else {
         console.log('[check] .env.example is up to date.');
       }
     } else {
-      console.error('[check] .env.example is MISSING — run `just gen-env-examples` to create it');
+      console.error(
+        '[check] .env.example is MISSING — run `bun run gen:env-examples` to create it',
+      );
       hasDiff = true;
     }
 

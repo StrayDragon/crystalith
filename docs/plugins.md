@@ -69,9 +69,9 @@ bun packages/plugin-extractor-arxiv/scripts/try.ts https://arxiv.org/abs/1706.03
 bun packages/plugin-extractor-arxiv/scripts/try.ts https://example.com
 ```
 
-**server 内联调**：`just dev` 启动后插件即被加载（`GET /v2/workspace/tools`
+**server 内联调**：`bun run dev` 启动后插件即被加载（`GET /v2/workspace/tools`
 的 `diagnostics.plugins.loaded` 应含 `extractor-arxiv`）。编辑插件代码后，
-按加载语义**重启 server 生效**（`just dev-quit && just dev`；插件是
+按加载语义**重启 server 生效**（`overmind quit` 后 `bun run dev`；插件是
 restart-loaded，没有热重载）。
 
 **链路位置**：外部插件默认注册在内置之后（链尾）。想让 arxiv 在 fallback

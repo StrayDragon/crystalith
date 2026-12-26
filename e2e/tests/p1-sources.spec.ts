@@ -2,7 +2,7 @@ import { test, expect, TestIds, gotoWorkspace } from '../fixtures/test';
 
 /**
  * @p1 Sources flows beyond the critical @p0 smoke gate.
- * Not included in `just qa` (which greps @p0 only); run via `just e2e-all` / `just e2e-p1`.
+ * Not included in `bun run qa` (which greps @p0 only); run via `bun run e2e:all` / `bun run e2e:p1`.
  */
 
 async function activeNotebookId(page: import('@playwright/test').Page): Promise<number> {

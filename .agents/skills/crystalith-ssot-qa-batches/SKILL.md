@@ -2,7 +2,7 @@
 name: crystalith-ssot-qa-batches
 description: >
   Crystalith post-migration SSOT / QA convergence playbook: Eden≠Zod, batch
-  discipline (just qa → commit), product-gap lock-tests vs stale specs, orphan
+  discipline (bun run qa → commit), product-gap lock-tests vs stale specs, orphan
   vision specs, and low-risk god-file splits. Use when continuing Crystalith
   architecture cleanup, Zod/Eden SSOT work, spec-code drift hygiene, or phased
   QA waves after a stack rewrite. Invoke via /crystalith-ssot-qa-batches.
@@ -50,7 +50,7 @@ shared Zod → Elysia 运行时校验 + App 类型
 
 1. 切合理小批（一波一个主题）
 2. 实现 / 锁测 / 清假缺口
-3. **`just qa` 必须绿**（typecheck + lint + format + drift + unit + web vitest + e2e `@p0`）
+3. **`bun run qa` 必须绿**（typecheck + lint + format + drift + unit + web vitest + e2e `@p0`）
 4. **再 commit**（`feat:` / `fix:` / `test:` / `refactor:` / `doc:` / `misc:`）
 5. 有问题随时停并报告；不攒大批
 
@@ -94,7 +94,7 @@ shared 启用 zod-extend；高频 schema 补注解；其余可增量。
 **不要**为 LOC 把单处使用的小 JSX 切成一堆碎片。细则见根 `AGENTS.md` 的 `Module split` 判断。
 
 避免：prop hub 编排壳、高耦合 agent 循环、需先 redesign store 的面板。  
-拆完跑相关单测 + `just qa`。
+拆完跑相关单测 + `bun run qa`。
 
 ### G — 收尾
 
@@ -104,17 +104,17 @@ shared 启用 zod-extend；高频 schema 补注解；其余可增量。
 
 - 代码是 SSOT；specs 跟代码，不反向编造愿景验收
 - 手改 toon **≠** 开 SDD change（本 playbook 默认）
-- compact / validate 用现有 llman 工具；不把 BDD / type-aware 塞进 `just qa` 除非明确扩门禁
+- compact / validate 用现有 llman 工具；不把 BDD / type-aware 塞进 `bun run qa` 除非明确扩门禁
 
 ## Gate notes（Crystalith）
 
-- 权威门禁：`just qa`
+- 权威门禁：`bun run qa`
 - Tier 0 业务代码：lint error/warn 与 test 失败必须修，禁止靠全局 override 蒙混
-- 格式：`bunx oxfmt`（根 `bun format` 可能只是 `--check`）
+- 格式：`bunx oxfmt`（根 `bun run format:check` 只查不写，写入用 `bun run format:write`）
 
 ## Stop conditions
 
-- `just qa` 红且无法在本波合理修复 → 停、报告、不要硬 commit
+- `bun run qa` 红且无法在本波合理修复 → 停、报告、不要硬 commit
 - 发现需改 MUST/SHALL → 切换 `/llman-sdd-specs` 完整路径
 - 用户点名 c13 / 分发 → 离开本 playbook
 
@@ -123,6 +123,6 @@ shared 启用 zod-extend；高频 schema 补注解；其余可增量。
 - [ ] 主题单一，范围可一句话说清
 - [ ] 假缺口 vs 真缺口已区分
 - [ ] 有回归测或 validate 证据
-- [ ] `just qa` 绿
+- [ ] `bun run qa` 绿
 - [ ] commit 信息写清 why
 - [ ] 进度台账勾选更新（若仍使用）

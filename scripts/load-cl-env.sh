@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Load Crystalith CL_* for local `just dev` / `just dev-server`.
+# Load Crystalith CL_* for local `bun run dev` / `bun run dev:server`.
 #
 # Non-interactive shells skip most of ~/.bashrc (`[[ $- != *i* ]] && return`),
 # so Overmind children would otherwise miss chat/embedding gateway settings.

@@ -1,7 +1,7 @@
 # Crystalith v2 — Overmind process file
 #
 # Usage:
-#   overmind start -N -c slidev   # or: just dev / bun run dev
+#   overmind start -N -c slidev   # or: bun run dev
 #   overmind connect server       # attach to one process (tmux)
 #   overmind quit
 #

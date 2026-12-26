@@ -11,7 +11,7 @@
  * with a chapter card, synthetic cursor, and captions.
  *
  * Prerequisites:
- *   - `just dev` with live gateways
+ *   - `bun run dev` with live gateways
  *   - Demo notebook with at least one ready source
  *   - research clip: a ResearchRun already in the tasks drawer
  *

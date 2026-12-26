@@ -69,7 +69,7 @@ export function buildSlidesDiagnostic(input: {
     return {
       available: false,
       message: 'Slidev 预览进程不可达',
-      hint: '启动 Slidev 预览（overmind: just dev 含 slidev 任务；或 cd packages/crystalith-slidev && bun dev），或把 slides_preview.base_url 指向可达实例',
+      hint: '启动 Slidev 预览（overmind: bun run dev 含 slidev 任务；或 cd packages/crystalith-slidev && bun dev），或把 slides_preview.base_url 指向可达实例',
       activePluginId,
       engine: 'slidev',
       errorCode: SlidesErrorCode.PREVIEW_UNREACHABLE,

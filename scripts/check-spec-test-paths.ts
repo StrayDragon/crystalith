@@ -7,7 +7,7 @@
  * 绑定改由代码侧 `// covers: rN` 反向锚点承载）。
  * 本门禁现为「出现即拒」：spec 场景中出现任何 .test/.spec 文件引用即 fail。
  *
- * Usage: bun scripts/check-spec-test-paths.ts（just qa 内置）
+ * Usage: bun scripts/check-spec-test-paths.ts（bun run qa 内置）
  * Self-test: CHECK_SPECS_DIR=<临时目录> 指向含违规引用的副本验证负例。
  */
 import { readdir, readFile } from 'node:fs/promises';

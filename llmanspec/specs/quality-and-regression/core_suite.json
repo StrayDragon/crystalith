@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "description": "SSOT for frontend test:core path list (apps/web). Backend core paths now live under apps/server/tests/ and are covered by just test / just qa — not pytest.",
+  "description": "SSOT for frontend test:core path list (apps/web). Backend core paths now live under apps/server/tests/ and are covered by bun run test / bun run qa — not pytest.",
   "corePaths": [
     {
       "id": "health",

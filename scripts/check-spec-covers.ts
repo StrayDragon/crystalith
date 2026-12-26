@@ -12,7 +12,7 @@ import { existsSync, type Dirent } from 'node:fs';
  *   反引号字面量 + 含下划线的全大写词，RFC2119 关键词（MUST/SHALL 等无下划线）不命中。
  * - 豁免登记同时被校验：已锚的 rN 不得滞留登记（防债台隐形）；登记必须含 reason/seam。
  *
- * Usage: bun scripts/check-spec-covers.ts（just qa 内置）
+ * Usage: bun scripts/check-spec-covers.ts（bun run qa 内置）
  */
 import { readdir, readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';

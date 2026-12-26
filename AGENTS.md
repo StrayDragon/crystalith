@@ -4,10 +4,10 @@ Bun + TypeScript. Server: Elysia (`apps/server`), web: Rsbuild + React (`apps/we
 
 ## Commands
 
-- `just qa` — PR gate: typecheck + lint + format + static checks + fallow changed-file audit + server/shared unit + web Rstest + e2e @p0.
-- `just dev` — server :8032 + web :3000 + slidev (Overmind).
-- `just test` / `just test-web` — server+shared unit / web Rstest.
-- `just build-binary` — compile the single-file server binary.
+- `bun run qa` — PR gate: typecheck + lint + format + static checks + fallow changed-file audit + server/shared unit + web Rstest + e2e @p0.
+- `bun run dev` — server :8032 + web :3000 + slidev (Overmind, daemonized); `bun run dev:attach` for foreground.
+- `bun run test` / `bun run test:web` — server+shared unit / web Rstest.
+- `bun run build:binary` — compile the single-file server binary.
 
 ## Commit Guidelines
 
@@ -25,7 +25,7 @@ Prefixes: `feat:`, `fix:`, `refactor:`, `doc:`, `dev:`, `misc:`; optional scope 
 
 ## Distribution
 
-Single binary via `apps/server/scripts/build-binary.ts`. New deps that `require` JSON/native files at module top-level break the compiled artifact — smoke-test `just build-binary` + `/health` + create a notebook. `@ai-sdk/*` and `@crystalith-plugin/*` must be statically imported into the compile graph. Release matrix: Linux x64/arm64 only; darwin deferred (Bun links Apple's SQLite without extension loading, so sqlite-vec is unusable). Recover darwin when a pure-TS vector fallback lands; win32 shares Linux's static SQLite and awaits Windows smoke. Keep `native/vec0.*` + `CL_SQLITE_VEC_PATH`.
+Single binary via `apps/server/scripts/build-binary.ts`. New deps that `require` JSON/native files at module top-level break the compiled artifact — smoke-test `bun run build:binary` + `/health` + create a notebook. `@ai-sdk/*` and `@crystalith-plugin/*` must be statically imported into the compile graph. Release matrix: Linux x64/arm64 only; darwin deferred (Bun links Apple's SQLite without extension loading, so sqlite-vec is unusable). Recover darwin when a pure-TS vector fallback lands; win32 shares Linux's static SQLite and awaits Windows smoke. Keep `native/vec0.*` + `CL_SQLITE_VEC_PATH`.
 
 ## Toolchain
 

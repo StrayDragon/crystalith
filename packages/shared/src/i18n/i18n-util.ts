@@ -9,7 +9,7 @@
 //   L['ai.timeout']  // → "AI 调用超时（秒），范围 1-600"
 //
 // SSOT: packages/shared/src/i18n/zh/index.json
-// Drift gate: `bun scripts/check-i18n-keys.ts`（挂于 just qa）。
+// Drift gate: `bun scripts/check-i18n-keys.ts`（挂于 bun run qa）。
 
 import type { Translation } from './i18n-types.js';
 import zh from './zh/index.json' with { type: 'json' };

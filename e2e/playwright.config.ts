@@ -6,7 +6,7 @@ import { defineConfig, devices } from '@playwright/test';
 /**
  * Critical browser gate for Crystalith.
  *
- * - Isolated ports so `just e2e` can run beside `just dev` (8032/3000).
+ * - Isolated ports so `bun run e2e` can run beside `bun run dev` (8032/3000).
  * - Fresh SQLite via CL_DB_PATH under e2e/.tmp/
  * - Live chat/embedding gateways → local mock OpenAI gateway (c100 L1=B)
  *   plus CL_RESEARCH_E2E_STUB=1 deterministic research kernel (c100 L1=A).

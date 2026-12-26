@@ -6,8 +6,8 @@
 //
 // When adding a new env var:
 //   1. Add it here with .describe() and an appropriate default
-//   2. Run `just gen-env-examples` to regenerate .example files
-//   3. Run `just gen-app-schema` to regenerate JSON Schema if config is affected
+//   2. Run `bun run gen:env-examples` to regenerate .example files
+//   3. Run `bun run gen:app-schema` to regenerate JSON Schema if config is affected
 //
 // NEVER edit .example files manually — they are generated artifacts.
 

@@ -36,7 +36,7 @@ export function setupIntegrationEnv(): void {
   // Hermetic default: files that never resetConfig their own fixture get a
   // deterministic model config (chat ok; embedding dims fall back to 1024)
   // instead of inheriting the REAL app.yaml depending on the runner's CWD
-  // (just qa runs from repo root; direct bun test from apps/server).
+  // (bun run qa runs from repo root; direct bun test from apps/server).
   if (!configExplicitlySet()) seedChatModel();
   const db = join(TMP_DIR, `test-integration-${process.pid}-${crypto.randomUUID().slice(0, 8)}.db`);
   tmpDbPaths = [db, `${db}-wal`, `${db}-shm`];

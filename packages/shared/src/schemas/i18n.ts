@@ -11,7 +11,7 @@
 // of a new field), the fallback string is used. This ensures the code always
 // compiles even if the locale hasn't been updated yet.
 //
-// Drift gate: `bun scripts/check-i18n-keys.ts`（挂于 just qa）validates all
+// Drift gate: `bun scripts/check-i18n-keys.ts`（挂于 bun run qa）validates all
 // `desc('...')` calls have matching keys in zh/index.json.
 
 import { L } from '../i18n/i18n-util.js';

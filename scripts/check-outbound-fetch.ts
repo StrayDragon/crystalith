@@ -9,7 +9,7 @@
  * - shared/net/outbound-fetch.ts —— 包装器本体，必然调用全局 fetch。
  * - shared/slides-availability.ts —— 本机 sidecar 探测，不走外部网络代理。
  *
- * Usage: bun scripts/check-outbound-fetch.ts [--src <dir>]（just qa 内置）
+ * Usage: bun scripts/check-outbound-fetch.ts [--src <dir>]（bun run qa 内置）
  * --src 仅供自测指向临时副本；默认扫描 apps/server/src 并打印实际目录。
  *
  * 实现：token 级扫描（非正则拼接）。词法器跳过注释/字符串/正则字面量；

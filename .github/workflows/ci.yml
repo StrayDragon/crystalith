@@ -1,8 +1,8 @@
 name: CI
 
-# Test-acceptance gate — the CI equivalent of `just qa` (static checks
-# aggregate behind `just check-static`; see justfile).
-# All checks invoke `just` recipes so commands are SSOT with the local
+# Test-acceptance gate — the CI equivalent of `bun run qa` (static checks
+# aggregate behind `bun run check:static`; see root package.json scripts).
+# All checks invoke root bun scripts so commands are SSOT with the local
 # toolchain (bun/node versions pinned by .bun-version / .node-version).
 # e2e is fully mocked (mock-openai-gateway, isolated ports/DB) and needs no
 # network or LLM keys.
@@ -40,10 +40,6 @@ jobs:
         with:
           node-version-file: .node-version
 
-      - uses: taiki-e/install-action@v2
-        with:
-          tool: just
-
       - name: Cache bun install
         uses: actions/cache@v6
         with:
@@ -53,13 +49,13 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
-      # SSOT: 静态门禁聚合入口（justfile `check-static`）——新增静态检查只改 justfile
-      - run: just check-static
-      # fallow changed-file gate(与本地 just qa 同一配方; PR 上自动 diff origin 分支)
+      # SSOT: 静态门禁聚合入口（root package.json `check:static`）——新增静态检查只改该 script
+      - run: bun run check:static
+      # fallow changed-file gate(与本地 bun run qa 同一 script; PR 上自动 diff origin 分支)
       # 显式 --base: push 事件无 PR 语义时也稳定; fork PR 注解无需写权限
       - name: Fallow audit (changed files gate)
         if: github.event_name == 'pull_request'
-        run: just audit-fallow
+        run: bun run audit:fallow
         env:
           FALLOW_AUDIT_BASE: origin/${{ github.base_ref || 'main' }}
       - name: Fallow annotations
@@ -84,10 +80,6 @@ jobs:
         with:
           node-version-file: .node-version
 
-      - uses: taiki-e/install-action@v2
-        with:
-          tool: just
-
       - name: Cache bun install
         uses: actions/cache@v6
         with:
@@ -103,17 +95,17 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
-      # SSOT: 都调 just 配方(定义在 justfile, 与本地完全一致)
-      - run: just test
-      - run: just test-bdd
-      - run: just test-web
+      # SSOT: 都调 root bun scripts(定义在 package.json, 与本地完全一致)
+      - run: bun run test
+      - run: bun run test:bdd
+      - run: bun run test:web
 
-      # Playwright 浏览器引导(just e2e 不负责装浏览器; 与本地 e2e-install
+      # Playwright 浏览器引导(bun run e2e 不负责装浏览器; 与本地 e2e:install
       # 等价, 但 CI 需 --with-deps 装系统依赖)
       - run: bunx playwright install --with-deps chromium
         working-directory: e2e
       # Use the Playwright chromium above, not the runner's system Chrome
       # (playwright.config channels to `chrome` unless this is '0').
-      - run: just e2e
+      - run: bun run e2e
         env:
           CL_E2E_USE_SYSTEM_CHROME: '0'

@@ -67,7 +67,7 @@ Skill 侧：76 文件 / 262 KB 中 **76.1% 是上游或工具生成文档**（el
 
 ### 未固化规则脚本（已移除）
 
-曾新增 `scripts/check-agent-rules.ts`（8 条：Zod `desc()`、`.openapi description`、禁 `t.*`、禁 swagger、禁硬编码 z-index、静态 SDK import、OpenAPI 文案、禁 `ts.createProgram`），并挂入 `just check-static`。因脚本难维护、规则会随实现变化，已整体回退：脚本删除，`justfile`、`gate-composition.test.ts`、`qa.ts`/`common.ts`、i18n 均回到基线。约定仍由既有门禁（`check-i18n-keys`、`check-outbound-fetch`、`check-spec-*`、`check-app-schema`、`check-env-examples`、`check-provider-deps`）与代码模式承载。
+曾新增 `scripts/check-agent-rules.ts`（8 条：Zod `desc()`、`.openapi description`、禁 `t.*`、禁 swagger、禁硬编码 z-index、静态 SDK import、OpenAPI 文案、禁 `ts.createProgram`），并挂入 `bun run check:static`。因脚本难维护、规则会随实现变化，已整体回退：脚本删除，根 scripts、`gate-composition.test.ts`、`qa.ts`/`common.ts`、i18n 均回到基线。约定仍由既有门禁（`check-i18n-keys`、`check-outbound-fetch`、`check-spec-*`、`check-app-schema`、`check-env-examples`、`check-provider-deps`）与代码模式承载。
 
 ## 3. 最终体量
 

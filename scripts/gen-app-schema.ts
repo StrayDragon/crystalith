@@ -207,7 +207,7 @@ function assembleSchema(): JsonSchemaRoot {
     $id: './app.schema.gen.json',
     title: 'Crystalith v2 Configuration Schema',
     description:
-      'Auto-generated JSON Schema for config/app.yaml. DO NOT EDIT MANUALLY — update Zod schemas in apps/server/src/shared/config.ts and run `just gen-app-schema`.',
+      'Auto-generated JSON Schema for config/app.yaml. DO NOT EDIT MANUALLY — update Zod schemas in apps/server/src/shared/config.ts and run `bun run gen:app-schema`.',
     type: 'object',
     properties,
     additionalProperties: true,
@@ -230,14 +230,14 @@ function main(): void {
       const existing = readFileSync(SCHEMA_FILE, 'utf-8');
       if (existing !== content) {
         console.error(
-          '[check] config/app.schema.gen.json differs from SSOT — run `just gen-app-schema` to regenerate',
+          '[check] config/app.schema.gen.json differs from SSOT — run `bun run gen:app-schema` to regenerate',
         );
         process.exit(1);
       }
       console.log('[check] config/app.schema.gen.json is up to date.');
     } else {
       console.error(
-        '[check] config/app.schema.gen.json is MISSING — run `just gen-app-schema` to create it',
+        '[check] config/app.schema.gen.json is MISSING — run `bun run gen:app-schema` to create it',
       );
       process.exit(1);
     }

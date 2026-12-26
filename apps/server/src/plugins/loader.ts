@@ -5,7 +5,7 @@
 // Official workspace exemplars that ship in the compiled single binary MUST be
 // statically imported here: bun compile cannot see runtime node_modules, so a
 // purely dynamic `import('@crystalith-plugin/${id}')` would 415 after
-// `just build-binary`. Third-party installs still go through discovery +
+// `bun run build:binary`. Third-party installs still go through discovery +
 // dynamic import when node_modules is present.
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';

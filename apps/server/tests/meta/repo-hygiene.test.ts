@@ -27,8 +27,8 @@ describe('r208 repo provides a clear contribution entrypoint', () => {
     const readme = readRepoFile('README.md');
     // Minimal development + testing guidance: install, dev, and the PR gate.
     expect(readme).toContain('bun install');
-    expect(readme).toContain('just dev');
-    expect(readme).toContain('just qa');
+    expect(readme).toContain('bun run dev');
+    expect(readme).toContain('bun run qa');
     const agents = readRepoFile('AGENTS.md');
     // Commit guidance lives in AGENTS.md (README links it as the conventions doc).
     expect(agents).toContain('Commit Guidelines');
@@ -43,7 +43,7 @@ describe('r210 issue and PR templates capture actionable information', () => {
     const prTemplate = readRepoFile('.github/pull_request_template.md');
     expect(prTemplate).toContain('Testing');
     // The PR checklist demands the local primary gate (no remote CI assumption).
-    expect(prTemplate).toContain('just qa');
+    expect(prTemplate).toContain('bun run qa');
   });
 
   it('issue templates exist and ask for repro steps, expected vs actual, and environment', () => {

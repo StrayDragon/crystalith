@@ -41,4 +41,4 @@
       而且 命名无关的 UI 派生不受影响
   @req:r159
   规则: Web Rstest fixtures MUST use camelCase wire
-    apps/web Rstest/MSW 夹具与断言 MUST 使用 camelCase HTTP/SSE JSON 字段名，MUST NOT 以 snake_case wire 键作为正式期望；just test-web 门禁运行时 MUST 全绿通过。
+    apps/web Rstest/MSW 夹具与断言 MUST 使用 camelCase HTTP/SSE JSON 字段名，MUST NOT 以 snake_case wire 键作为正式期望；bun run test:web 门禁运行时 MUST 全绿通过。

@@ -20,8 +20,8 @@ import * as schema from './schema';
 import { initVecChunks } from './vectors';
 
 // DB file lives under the data root directory.
-// Default (<data_root>/crystalith.db) assumes CWD = repo root (justfile
-// ensures this).  Override via CL_DB_PATH env for tests / custom deployments,
+// Default (<data_root>/crystalith.db) assumes CWD = repo root (the root
+// bun scripts ensure this).  Override via CL_DB_PATH env for tests / custom deployments,
 // or set storage.data_root / CL_DATA_ROOT for a project-wide data root.
 function getDbPath(): string {
   return process.env.CL_DB_PATH ?? join(getDataRoot(), 'crystalith.db');
