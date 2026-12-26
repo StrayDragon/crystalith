@@ -10,15 +10,14 @@ import {
   Position,
   ReactFlow,
   ReactFlowProvider,
-  applyNodeChanges,
   getBezierPath,
   getSimpleBezierPath,
   getSmoothStepPath,
   getStraightPath,
   useReactFlow,
   type EdgeProps,
-  type NodeChange,
   type NodeProps,
+  type OnNodesChange,
   type XYPosition,
 } from '@xyflow/react';
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
@@ -584,7 +583,7 @@ function Inner({
     }
     pulseLayoutAnim();
     const t = window.setTimeout(() => {
-      void fitView({ padding: 0.22, duration: 280 });
+      void fitView({ padding: '22%', duration: 280 });
     }, 40);
     return () => {
       window.clearTimeout(t);
@@ -646,7 +645,7 @@ function Inner({
     lastFitTrigger.current = fitTrigger;
     const t = window.setTimeout(
       () => {
-        void fitView({ padding: 0.22, duration: reshaping ? 420 : 280 });
+        void fitView({ padding: '22%', duration: reshaping ? 420 : 280 });
       },
       reshaping ? 40 : 80,
     );
@@ -655,9 +654,9 @@ function Inner({
     };
   }, [structureKey, direction, layoutAlgorithm, reshaping, fitView, rfNodes.length]);
 
-  const onNodesChange = useCallback((changes: NodeChange<LabFlowNode>[]) => {
+  const onNodesChange: OnNodesChange<LabFlowNode> = useCallback((changes) => {
     setRfNodes((nds) => {
-      const next = applyNodeChanges(changes, nds);
+      const next = changes.applyTo(nds);
       for (const c of changes) {
         if (c.type === 'position' && c.position) {
           dragPositions.current.set(c.id, c.position);
@@ -689,7 +688,6 @@ function Inner({
       panOnDrag={[1, 2]}
       selectionOnDrag={false}
       zoomOnScroll
-      proOptions={{ hideAttribution: true }}
       className={`bg-gray-50 lab-flow-smooth ${layoutAnim ? 'lab-flow-layout-anim' : ''} ${reshaping ? 'lab-flow-reshaping' : ''}`}
     >
       <Background gap={20} size={1} color="#e5e7eb" />

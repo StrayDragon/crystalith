@@ -312,7 +312,7 @@ function InnerFlow({ data, autoCollapseDepth, isDarkTheme }: InnerFlowProps) {
   // Fit view when nodes change
   useEffect(() => {
     const timer = setTimeout(() => {
-      void fitView({ padding: 0.2 });
+      void fitView({ padding: '20%' });
     }, 100);
     return () => {
       clearTimeout(timer);
@@ -387,7 +387,6 @@ function InnerFlow({ data, autoCollapseDepth, isDarkTheme }: InnerFlowProps) {
         edgeTypes={edgeTypes}
         onNodeClick={onNodeClick}
         fitView
-        proOptions={{ hideAttribution: true }}
         // Static display - no dragging
         nodesDraggable={false}
         nodesConnectable={false}
