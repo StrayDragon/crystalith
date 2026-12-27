@@ -1,4 +1,9 @@
 // covers: r396（workspace-ui-core）——Ctrl+K 经全局快捷键绑定打开命令面板并聚焦输入，command-palette-input 可检索过滤命令。
+import {
+  Keyboard as KeyboardIcon,
+  Link as LinkIcon,
+  MenuBook as MenuBookIcon,
+} from '@mui/icons-material';
 import { expect, test, rs } from '@rstest/core';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
@@ -9,9 +14,9 @@ import CommandPalette, { type CommandItem } from './CommandPalette';
 
 function makeCommands(): CommandItem[] {
   return [
-    { id: 'create-notebook', label: '新建笔记本', icon: '📓', action: rs.fn() },
-    { id: 'import-sources-url', label: '导入来源: 从 URL', icon: '🔗', action: rs.fn() },
-    { id: 'shortcut-help', label: '快捷键帮助', icon: '⌨️', action: rs.fn() },
+    { id: 'create-notebook', label: '新建笔记本', icon: <MenuBookIcon />, action: rs.fn() },
+    { id: 'import-sources-url', label: '导入来源: 从 URL', icon: <LinkIcon />, action: rs.fn() },
+    { id: 'shortcut-help', label: '快捷键帮助', icon: <KeyboardIcon />, action: rs.fn() },
   ];
 }
 

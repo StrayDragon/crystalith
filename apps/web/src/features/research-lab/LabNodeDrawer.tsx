@@ -1,3 +1,4 @@
+import { Check as CheckIcon } from '@mui/icons-material';
 import { useEffect, useState } from 'react';
 
 import { useLayer } from '../../shared/layer';
@@ -359,12 +360,19 @@ export default function LabNodeDrawer({
                           onClick={() => {
                             runAction(a.proposal, 'badge');
                           }}
-                          className={`rounded-full border px-2 py-0.5 text-[10px] font-medium transition-colors disabled:opacity-45 ${QUICK_ACTION_TONE_CLASS[a.tone]} ${
+                          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium transition-colors disabled:opacity-45 ${QUICK_ACTION_TONE_CLASS[a.tone]} ${
                             a.active ? QUICK_ACTION_ACTIVE_CLASS : ''
                           }`}
                           {...tid(TestIds.researchLabChatQuickAction)}
                         >
-                          {a.active ? `✓ ${a.label}` : a.label}
+                          {a.active ? (
+                            <>
+                              <CheckIcon style={{ fontSize: 12 }} />
+                              {a.label}
+                            </>
+                          ) : (
+                            a.label
+                          )}
                         </button>
                       ))}
                     </div>

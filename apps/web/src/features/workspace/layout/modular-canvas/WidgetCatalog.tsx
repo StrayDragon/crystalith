@@ -59,7 +59,7 @@ export default function WidgetCatalog({
                   : 'hover:bg-amber-50 dark:hover:bg-amber-900/20 cursor-pointer'
               }`}
             >
-              <span className="text-base">{meta.icon}</span>
+              <span className="inline-flex items-center text-base">{meta.icon}</span>
               <span className="text-xs font-medium text-gray-700 dark:text-gray-200">
                 {meta.label}
               </span>

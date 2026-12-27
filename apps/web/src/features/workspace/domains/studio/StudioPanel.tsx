@@ -167,7 +167,7 @@ function ToolsPopover({
                   className="w-5 h-5 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:text-slate-300 dark:hover:bg-slate-700 transition-colors text-xs"
                   aria-label="关闭工具面板"
                 >
-                  ✕
+                  <CloseIcon style={{ fontSize: 14 }} />
                 </button>
               </div>
               <StudioToolsGrid

@@ -1,5 +1,6 @@
 import crystalithLogo from '@brand/logo.webp';
 import {
+  Check as CheckIcon,
   DarkMode as DarkModeIcon,
   Close as CloseIcon,
   KeyboardCommandKey as CommandMenuIcon,
@@ -436,8 +437,8 @@ export default function WorkspaceHeader({
                     <OptionIcon style={{ fontSize: 14, marginLeft: 2 }} />
                     <span>{option.label}</span>
                     {isActive && (
-                      <span className="ml-auto text-[10px] text-blue-400 dark:text-blue-500">
-                        ✓
+                      <span className="ml-auto inline-flex items-center text-blue-400 dark:text-blue-500">
+                        <CheckIcon style={{ fontSize: 14 }} />
                       </span>
                     )}
                   </MenuItem>

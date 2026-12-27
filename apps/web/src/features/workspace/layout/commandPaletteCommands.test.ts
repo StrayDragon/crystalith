@@ -1,5 +1,6 @@
 // covers: r396（workspace-ui-core）——命令面板命令集始终含核心动作，且随运行时 capability（slides 工具、导出前置条件、桌面布局）动态变化。
 import { expect, test, rs } from '@rstest/core';
+import { isValidElement } from 'react';
 
 import {
   buildCommandPaletteCommands,
@@ -165,4 +166,26 @@ test('widget management and lock commands exist only on desktop layout', () => {
   expect(canvas.addWidget).toHaveBeenCalledWith('sources');
   cmdOf(desktop, 'remove-chat').action();
   expect(canvas.removeWidget).toHaveBeenCalledWith('chat');
+});
+
+test('every command icon is an MUI element, never an emoji string', () => {
+  const canvas = { addWidget: rs.fn(), removeWidget: rs.fn() };
+  const cmds = buildCommandPaletteCommands(
+    makeInput({
+      activeSessionId: 9,
+      outputId: 5,
+      isDesktopLayout: true,
+      activeWidgetIds: ['chat'],
+      canvas,
+    }),
+  );
+  expect(cmds.length).toBeGreaterThan(0);
+  for (const cmd of cmds) {
+    expect(typeof cmd.icon).not.toBe('string');
+    expect(isValidElement(cmd.icon)).toBe(true);
+  }
+  // widget registry icons feed add/remove commands and must be elements too
+  for (const meta of Object.values(WIDGET_REGISTRY)) {
+    expect(isValidElement(meta.icon)).toBe(true);
+  }
 });

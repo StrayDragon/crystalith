@@ -1,9 +1,9 @@
+import { Close as CloseIcon, DragIndicator as DragIndicatorIcon } from '@mui/icons-material';
 import type { ReactNode } from 'react';
 
 import ErrorBoundary from '../../shared/components/ErrorBoundary';
 
 interface WidgetShellProps {
-  icon: ReactNode;
   label: string;
   locked: boolean;
   headerExtras?: ReactNode;
@@ -12,7 +12,6 @@ interface WidgetShellProps {
 }
 
 export default function WidgetShell({
-  icon,
   label,
   locked,
   headerExtras,
@@ -33,7 +32,6 @@ export default function WidgetShell({
           locked ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'
         }`}
       >
-        {icon && <span className="text-sm shrink-0">{icon}</span>}
         <span className="text-[11px] font-semibold text-gray-500 dark:text-slate-400 tracking-wide uppercase">
           {label}
         </span>
@@ -43,8 +41,8 @@ export default function WidgetShell({
         <span className="flex-1" />
 
         {!locked && (
-          <span className="text-[10px] text-gray-300 dark:text-slate-600 tracking-widest shrink-0">
-            ⋮⋮
+          <span className="inline-flex items-center text-gray-300 dark:text-slate-600 shrink-0">
+            <DragIndicatorIcon style={{ fontSize: 16 }} />
           </span>
         )}
         {onRemove && !locked && (
@@ -54,7 +52,7 @@ export default function WidgetShell({
             className="ml-1 w-5 h-5 flex items-center justify-center rounded-full text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors text-xs shrink-0"
             aria-label={`移除${label}模块`}
           >
-            ✕
+            <CloseIcon style={{ fontSize: 14 }} />
           </button>
         )}
       </div>

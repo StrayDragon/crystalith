@@ -2,7 +2,7 @@
 // STRUCTURED have no POST /outputs pipeline (manual notes & session
 // conversion only) and would 400 on click.
 import { ToolOutputTypeSchema } from '@crystalith/shared';
-import { Close as CloseIcon, Edit as EditIcon } from '@mui/icons-material';
+import { Check as CheckIcon, Close as CloseIcon, Edit as EditIcon } from '@mui/icons-material';
 import { useCallback, useMemo, useState } from 'react';
 
 import {
@@ -341,7 +341,9 @@ export default function StudioToolsGrid({
                     }`}
                   >
                     {configQuantity === option.id && option.isDefault && (
-                      <span className="mr-1">✓</span>
+                      <span className="mr-1 inline-flex items-center">
+                        <CheckIcon style={{ fontSize: 14 }} />
+                      </span>
                     )}
                     {option.label}
                   </Button>
@@ -369,7 +371,9 @@ export default function StudioToolsGrid({
                     }`}
                   >
                     {configDifficulty === option.id && option.isDefault && (
-                      <span className="mr-1">✓</span>
+                      <span className="mr-1 inline-flex items-center">
+                        <CheckIcon style={{ fontSize: 14 }} />
+                      </span>
                     )}
                     {option.label}
                   </Button>

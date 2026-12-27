@@ -1,3 +1,5 @@
+import { Chat as ChatIcon, NoteAlt as NoteIcon, Source as SourceIcon } from '@mui/icons-material';
+
 import type { WidgetDef, WidgetMeta } from './types';
 
 export const GRID_ROWS = 6;
@@ -10,17 +12,25 @@ export const WIDGET_REGISTRY: Record<string, WidgetMeta> = {
   sources: {
     id: 'sources',
     label: '来源',
-    icon: '',
+    icon: <SourceIcon />,
     defaultW: 3,
     defaultH: GRID_ROWS,
     minW: 2,
     minH: 2,
   },
-  chat: { id: 'chat', label: '对话', icon: '', defaultW: 6, defaultH: GRID_ROWS, minW: 3, minH: 2 },
+  chat: {
+    id: 'chat',
+    label: '对话',
+    icon: <ChatIcon />,
+    defaultW: 6,
+    defaultH: GRID_ROWS,
+    minW: 3,
+    minH: 2,
+  },
   studio: {
     id: 'studio',
     label: '笔记',
-    icon: '',
+    icon: <NoteIcon />,
     defaultW: 3,
     defaultH: GRID_ROWS,
     minW: 2,

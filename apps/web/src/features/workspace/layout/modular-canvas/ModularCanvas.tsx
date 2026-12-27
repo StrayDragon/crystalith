@@ -311,7 +311,6 @@ const ModularCanvas = forwardRef<ModularCanvasHandle, ModularCanvasProps>(functi
         return createPortal(
           <WidgetShell
             key={wid}
-            icon={meta?.icon ?? '📦'}
             label={meta?.label ?? wid}
             locked={locked}
             headerExtras={widgetHeaderExtras?.[wid]}
