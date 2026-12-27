@@ -36,7 +36,11 @@ export interface SourcesPanelUploadSectionProps {
 }
 
 const secondaryBtnClass =
-  'inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2 text-[11px] font-medium text-gray-600 transition-colors hover:border-gray-300 hover:bg-gray-50 hover:text-gray-800 disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-100';
+  'inline-flex h-8 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2 text-[11px] font-medium text-gray-600 transition-colors hover:border-gray-300 hover:bg-gray-50 hover:text-gray-800 disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-100';
+
+// Label collapses to icon-only below 240px row width (narrow widget column):
+// sr-only keeps the accessible name + tooltip text without reserving layout width.
+const secondaryLabelClass = 'sr-only @min-[240px]:not-sr-only';
 
 export default function SourcesPanelUploadSection({
   uploadDisabled,
@@ -150,7 +154,7 @@ export default function SourcesPanelUploadSection({
       </Tooltip>
 
       {/* L2: equal-weight secondary actions — URL / connectors / extractor */}
-      <div className="flex items-stretch gap-1.5" role="group" aria-label="更多来源操作">
+      <div className="@container flex items-stretch gap-1.5" role="group" aria-label="更多来源操作">
         {onOpenUrlImport ? (
           <Tooltip content="从网页链接导入来源">
             <button
@@ -161,7 +165,7 @@ export default function SourcesPanelUploadSection({
               onClick={onOpenUrlImport}
             >
               <LinkIcon style={{ fontSize: 15 }} />
-              URL
+              <span className={secondaryLabelClass}>URL</span>
             </button>
           </Tooltip>
         ) : null}
@@ -174,7 +178,7 @@ export default function SourcesPanelUploadSection({
             onClick={onOpenConnectors}
           >
             <HubIcon style={{ fontSize: 15 }} />
-            连接器
+            <span className={secondaryLabelClass}>连接器</span>
           </button>
         </Tooltip>
         <Tooltip content={extractorTooltip}>
@@ -186,7 +190,7 @@ export default function SourcesPanelUploadSection({
             aria-label="提取器设置"
           >
             <TuneIcon style={{ fontSize: 15 }} />
-            提取器
+            <span className={secondaryLabelClass}>提取器</span>
           </button>
         </Tooltip>
       </div>
