@@ -1,5 +1,5 @@
 import {
-  CloudUpload as CloudUploadIcon,
+  FileUpload as FileUploadIcon,
   Hub as HubIcon,
   Link as LinkIcon,
   Tune as TuneIcon,
@@ -113,7 +113,7 @@ export default function SourcesPanelUploadSection({
             {uploadState === 'loading' ? (
               <Spinner className="h-3 w-3" />
             ) : (
-              <CloudUploadIcon style={{ fontSize: 18 }} />
+              <FileUploadIcon style={{ fontSize: 18 }} />
             )}
             {uploadDragActive
               ? t('sources.upload.drag_drop')

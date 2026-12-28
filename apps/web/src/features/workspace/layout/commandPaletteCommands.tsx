@@ -7,7 +7,6 @@ import {
   CheckCircle as CheckCircleIcon,
   DataObject as DataObjectIcon,
   Description as DescriptionIcon,
-  FileDownload as FileDownloadIcon,
   FileUpload as FileUploadIcon,
   Keyboard as KeyboardIcon,
   Link as LinkIcon,
@@ -107,14 +106,14 @@ export function buildCommandPaletteCommands(input: CommandPaletteBuilderInput): 
     cmds.push({
       id: 'export-qa-markdown',
       label: '导出当前会话（Markdown，含引用）',
-      icon: <FileDownloadIcon />,
+      icon: <DescriptionIcon />,
       action: input.exportQaMarkdown,
     });
 
     cmds.push({
       id: 'export-qa-json',
       label: '导出当前会话（JSON，含引用）',
-      icon: <FileDownloadIcon />,
+      icon: <DataObjectIcon />,
       action: input.exportQaJson,
     });
   }

@@ -2,7 +2,7 @@
 import { expect, test } from '@rstest/core';
 
 import { formatSnapshotTimestamp } from './source-connector-utils';
-import { splitUploadFiles } from './sources-panel-utils';
+import { resolveSourceTypeIconKind, splitUploadFiles } from './sources-panel-utils';
 
 test('splitUploadFiles separates supported and unsupported files', () => {
   const supportedFile = new File(['content'], 'notes.pdf', { type: 'application/pdf' });
@@ -21,4 +21,15 @@ test('formatSnapshotTimestamp accepts Eden Date coercion and strings', () => {
     '2024-01-01T00:00:00.000Z',
   );
   expect(formatSnapshotTimestamp(null)).toBe('');
+});
+
+test('resolveSourceTypeIconKind maps display types, mime types, and extensions', () => {
+  expect(resolveSourceTypeIconKind({ type: 'Markdown', title: 'notes.md' })).toBe('markdown');
+  expect(resolveSourceTypeIconKind({ type: 'TXT', title: 'a.txt' })).toBe('text');
+  expect(resolveSourceTypeIconKind({ type: 'application/pdf', title: 'a.pdf' })).toBe('pdf');
+  expect(resolveSourceTypeIconKind({ type: 'image/png', title: 'shot.png' })).toBe('image');
+  expect(resolveSourceTypeIconKind({ type: 'audio/mpeg', title: 'talk.mp3' })).toBe('audio');
+  expect(resolveSourceTypeIconKind({ type: 'video/mp4', title: 'clip.mp4' })).toBe('video');
+  expect(resolveSourceTypeIconKind({ type: '未知', title: 'slides.md' })).toBe('markdown');
+  expect(resolveSourceTypeIconKind({ type: '未知', title: 'archive.bin' })).toBe('file');
 });

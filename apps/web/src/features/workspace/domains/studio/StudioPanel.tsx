@@ -1,6 +1,6 @@
 import {
   Add as AddIcon,
-  Build as ToolsIcon,
+  AutoAwesome as GenerateIcon,
   Close as CloseIcon,
   Edit as EditIcon,
   Save as SaveIcon,
@@ -134,7 +134,7 @@ function ToolsPopover({
             : 'bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-700 text-gray-600 dark:text-slate-400 hover:bg-gray-50 dark:hover:bg-slate-700 hover:border-gray-300 dark:hover:border-slate-600'
         }`}
       >
-        <ToolsIcon sx={{ fontSize: 14 }} />
+        <GenerateIcon sx={{ fontSize: 14 }} />
         <span>生成</span>
       </button>
 

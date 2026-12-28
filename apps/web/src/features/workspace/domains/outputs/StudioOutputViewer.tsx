@@ -1,7 +1,10 @@
 import {
-  MoreVert as MoreVertIcon,
+  Close as CloseIcon,
   Delete as DeleteIcon,
   FileDownload as DownloadIcon,
+  Fullscreen as FullscreenIcon,
+  FullscreenExit as FullscreenExitIcon,
+  MoreHoriz as MoreHorizIcon,
   Science as ScienceIcon,
 } from '@mui/icons-material';
 import { useMemo, useState, useCallback, useEffect } from 'react';
@@ -208,15 +211,13 @@ export default function StudioOutputViewer({
                 variant="text"
                 className="rounded-full text-gray-600 hover:bg-gray-100 dark:text-slate-300 dark:hover:bg-slate-800"
                 onClick={onToggleFullscreen}
+                aria-label={isFullscreen ? '退出全屏' : '进入全屏'}
               >
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className="h-5 w-5">
-                  <path
-                    d="M7 9V7h2M17 9V7h-2M7 15v2h2M17 15v2h-2"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                  />
-                </svg>
+                {isFullscreen ? (
+                  <FullscreenExitIcon style={{ fontSize: 20 }} />
+                ) : (
+                  <FullscreenIcon style={{ fontSize: 20 }} />
+                )}
               </IconButton>
             </Tooltip>
             <Tooltip content="关闭">
@@ -224,15 +225,9 @@ export default function StudioOutputViewer({
                 variant="text"
                 className="rounded-full text-gray-600 hover:bg-gray-100 dark:text-slate-300 dark:hover:bg-slate-800"
                 onClick={onClose}
+                aria-label="关闭"
               >
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className="h-5 w-5">
-                  <path
-                    d="M7 7l10 10M17 7L7 17"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                  />
-                </svg>
+                <CloseIcon style={{ fontSize: 20 }} />
               </IconButton>
             </Tooltip>
           </div>
@@ -300,7 +295,7 @@ export default function StudioOutputViewer({
                                 }}
                                 {...tid(TestIds.outputViewerItemMenu)}
                               >
-                                <MoreVertIcon style={{ fontSize: 16 }} />
+                                <MoreHorizIcon style={{ fontSize: 16 }} />
                               </IconButton>
                             </MenuHandler>
                             <MenuList className="p-1 min-w-[120px] dark:bg-slate-900 dark:border-slate-700">

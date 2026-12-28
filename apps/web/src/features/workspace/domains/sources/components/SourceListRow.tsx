@@ -1,7 +1,6 @@
 import {
   ContentCopy as ContentCopyIcon,
   Delete as DeleteIcon,
-  Description as DescriptionIcon,
   MoreHoriz as MoreHorizIcon,
   OpenInFull as OpenInFullIcon,
   Replay as ReplayIcon,
@@ -25,6 +24,7 @@ import {
   Checkbox,
 } from '../../../../../shared/ui';
 import type { SourceItem } from '../../../shared/types';
+import { SOURCE_TYPE_ICONS, resolveSourceTypeIconKind } from './sources-panel-utils';
 
 interface SourceListRowProps {
   source: SourceItem;
@@ -62,6 +62,7 @@ function SourceListRow({
   const statusLabel = statusProgress != null ? `索引中 (${statusProgress}%)` : source.status;
   const statusColor =
     source.statusTone === 'READY' ? 'green' : source.statusTone === 'PROCESSING' ? 'amber' : 'red';
+  const TypeIcon = SOURCE_TYPE_ICONS[resolveSourceTypeIconKind(source)];
 
   return (
     <div
@@ -86,7 +87,7 @@ function SourceListRow({
         aria-label={`打开来源 ${source.title}`}
       >
         <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-gray-200 text-gray-600 shrink-0">
-          <DescriptionIcon style={{ fontSize: 18 }} />
+          <TypeIcon style={{ fontSize: 18 }} />
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex items-center gap-2 min-w-0">

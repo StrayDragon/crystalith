@@ -1,5 +1,5 @@
 import {
-  Send as SendIcon,
+  ArrowUpward as SendIcon,
   QuestionAnswer as QuestionAnswerIcon,
   SaveAlt as SaveAltIcon,
   ContentCopy as ContentCopyIcon,
@@ -191,7 +191,7 @@ export function SourceDetailQAPanel({
               aria-label="发送问题"
               disabled={!inputValue.trim() || isLoading}
             >
-              <SendIcon style={{ fontSize: 14 }} />
+              <SendIcon style={{ fontSize: 16 }} />
             </IconButton>
           </div>
         </div>

@@ -1,6 +1,5 @@
 import {
   Close as CloseIcon,
-  Description as DescriptionIcon,
   AutoAwesome as AutoAwesomeIcon,
   Fullscreen as FullscreenIcon,
   FullscreenExit as FullscreenExitIcon,
@@ -26,6 +25,7 @@ import {
 } from '../../../../shared/ui';
 import { useFocusTrap } from '../../shared/hooks/useFocusTrap';
 import type { SourceItem } from '../../shared/types';
+import { SOURCE_TYPE_ICONS, resolveSourceTypeIconKind } from './components/sources-panel-utils';
 import { SourceDetailChunksPanel } from './SourceDetailChunksPanel';
 import { SourceDetailQAPanel } from './SourceDetailQAPanel';
 import { SourceDetailSummaryPanel } from './SourceDetailSummaryPanel';
@@ -41,6 +41,50 @@ interface SourceDetailDialogProps {
   isFullscreen?: boolean;
   onToggleFullscreen?: () => void;
   onSaveQAAsSource?: (sourceName: string, messages: ChatMessage[]) => Promise<void>;
+}
+
+function SourceDetailHeaderActions({
+  isFullscreen,
+  onToggleFullscreen,
+  onClose,
+}: {
+  isFullscreen: boolean;
+  onToggleFullscreen?: () => void;
+  onClose: () => void;
+}) {
+  return (
+    <div className="flex items-center gap-1 shrink-0">
+      {onToggleFullscreen && (
+        <IconButton
+          variant="text"
+          size="sm"
+          onClick={onToggleFullscreen}
+          aria-label={
+            isFullscreen
+              ? t('sources.detail.exit_fullscreen')
+              : t('sources.detail.enter_fullscreen')
+          }
+          className="rounded-full"
+        >
+          {isFullscreen ? (
+            <FullscreenExitIcon className="h-4 w-4" />
+          ) : (
+            <FullscreenIcon className="h-4 w-4" />
+          )}
+        </IconButton>
+      )}
+      <IconButton
+        variant="text"
+        size="sm"
+        onClick={onClose}
+        className="rounded-full"
+        aria-label={t('sources.detail.close_aria')}
+        {...tid(TestIds.sourceDetailClose)}
+      >
+        <CloseIcon className="h-4 w-4" />
+      </IconButton>
+    </div>
+  );
 }
 
 export default function SourceDetailDialog({
@@ -90,6 +134,8 @@ export default function SourceDetailDialog({
 
   if (!open || !source) return null;
 
+  const TypeIcon = SOURCE_TYPE_ICONS[resolveSourceTypeIconKind(source)];
+
   return createPortal(
     <div
       className="fixed inset-0 flex items-center justify-center p-3 sm:p-4"
@@ -118,7 +164,7 @@ export default function SourceDetailDialog({
         <div className="flex items-start justify-between gap-4 border-b border-gray-100 dark:border-slate-700 p-4 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-gray-100 dark:bg-slate-800 text-gray-500 dark:text-slate-400 shrink-0">
-              <DescriptionIcon fontSize="small" />
+              <TypeIcon fontSize="small" />
             </div>
             <div className="min-w-0">
               <Typography
@@ -135,32 +181,11 @@ export default function SourceDetailDialog({
               </Typography>
             </div>
           </div>
-          <div className="flex items-center gap-1 shrink-0">
-            {onToggleFullscreen && (
-              <IconButton
-                variant="text"
-                size="sm"
-                onClick={onToggleFullscreen}
-                className="rounded-full"
-              >
-                {isFullscreen ? (
-                  <FullscreenExitIcon className="h-4 w-4" />
-                ) : (
-                  <FullscreenIcon className="h-4 w-4" />
-                )}
-              </IconButton>
-            )}
-            <IconButton
-              variant="text"
-              size="sm"
-              onClick={onClose}
-              className="rounded-full"
-              aria-label={t('sources.detail.close_aria')}
-              {...tid(TestIds.sourceDetailClose)}
-            >
-              <CloseIcon className="h-4 w-4" />
-            </IconButton>
-          </div>
+          <SourceDetailHeaderActions
+            isFullscreen={isFullscreen}
+            onToggleFullscreen={onToggleFullscreen}
+            onClose={onClose}
+          />
         </div>
 
         <div className="p-0 flex flex-col flex-1 min-h-0 overflow-hidden">

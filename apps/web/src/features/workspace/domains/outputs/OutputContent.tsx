@@ -1,6 +1,6 @@
 import {
   Delete as DeleteIcon,
-  Download as DownloadIcon,
+  FileDownload as DownloadIcon,
   Refresh as RefreshIcon,
   Warning as WarningIcon,
 } from '@mui/icons-material';

@@ -3,7 +3,7 @@
  */
 
 import type { ModelList, ModelRole } from '@crystalith/shared';
-import { CloudQueue as CloudIcon } from '@mui/icons-material';
+import { Psychology as PsychologyIcon } from '@mui/icons-material';
 import { useState, useEffect, useCallback } from 'react';
 
 import { api } from '../../../../api/eden';
@@ -143,7 +143,7 @@ export function ModelSelector({
                 color="blue"
                 variant="ghost"
                 size="sm"
-                icon={<CloudIcon style={{ fontSize: 14 }} />}
+                icon={<PsychologyIcon style={{ fontSize: 14 }} />}
               />
             </div>
           </Option>

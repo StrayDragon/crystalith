@@ -3,11 +3,15 @@ import {
   Check as CheckIcon,
   DarkMode as DarkModeIcon,
   Close as CloseIcon,
+  Keyboard as KeyboardIcon,
   KeyboardCommandKey as CommandMenuIcon,
   LightMode as LightModeIcon,
   Lock as LockIcon,
   LockOpen as LockOpenIcon,
+  MonitorHeart as MonitorHeartIcon,
+  Settings as SettingsIcon,
   SettingsBrightness as SystemThemeIcon,
+  Widgets as WidgetsIcon,
 } from '@mui/icons-material';
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 
@@ -355,7 +359,7 @@ export default function WorkspaceHeader({
                 className="flex items-center justify-center w-8 h-8 rounded-lg text-gray-600 dark:text-slate-300 cursor-pointer hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-slate-800 dark:hover:text-slate-100 transition-colors"
                 {...tid(TestIds.userMenuTrigger)}
               >
-                <CommandMenuIcon sx={{ fontSize: 18 }} />
+                <SettingsIcon sx={{ fontSize: 18 }} />
               </button>
             </MenuHandler>
             <MenuList className="p-1.5 min-w-[200px] bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 text-gray-700 dark:text-slate-200 rounded-xl shadow-lg">
@@ -370,6 +374,7 @@ export default function WorkspaceHeader({
                   onClick={onOpenCatalog}
                   className="flex items-center gap-2.5 py-2 px-3 text-xs rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800"
                 >
+                  <WidgetsIcon style={{ fontSize: 14 }} />
                   <span>模块管理</span>
                 </MenuItem>
               )}
@@ -388,6 +393,7 @@ export default function WorkspaceHeader({
                   className="flex items-center gap-2.5 py-2 px-3 text-xs rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800"
                   {...tid(TestIds.userMenuCommandPalette)}
                 >
+                  <CommandMenuIcon style={{ fontSize: 14 }} />
                   <span className="flex-1">命令面板</span>
                   <kbd className="ml-auto text-[10px] px-1.5 py-0.5 bg-gray-100 dark:bg-slate-800 rounded-sm text-gray-400 dark:text-slate-500 font-mono">
                     ⌘K
@@ -400,6 +406,7 @@ export default function WorkspaceHeader({
                   className="flex items-center gap-2.5 py-2 px-3 text-xs rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800"
                   {...tid(TestIds.userMenuSystemConfig)}
                 >
+                  <SettingsIcon style={{ fontSize: 14 }} />
                   <span>系统配置</span>
                 </MenuItem>
               )}
@@ -409,6 +416,7 @@ export default function WorkspaceHeader({
                   className="flex items-center gap-2.5 py-2 px-3 text-xs rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800"
                   {...tid(TestIds.userMenuShortcutHelp)}
                 >
+                  <KeyboardIcon style={{ fontSize: 14 }} />
                   <span className="flex-1">快捷键帮助</span>
                   <kbd className="ml-auto text-[10px] px-1.5 py-0.5 bg-gray-100 dark:bg-slate-800 rounded-sm text-gray-400 dark:text-slate-500 font-mono">
                     Ctrl+?
@@ -421,6 +429,7 @@ export default function WorkspaceHeader({
                   className="flex items-center gap-2.5 py-2 px-3 text-xs rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800"
                   {...tid(TestIds.userMenuDiagnostics)}
                 >
+                  <MonitorHeartIcon style={{ fontSize: 14 }} />
                   <span>健康 / 诊断</span>
                 </MenuItem>
               )}

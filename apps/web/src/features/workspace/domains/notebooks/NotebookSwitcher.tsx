@@ -578,6 +578,7 @@ export default function NotebookSwitcher({
                                 <IconButton
                                   size="sm"
                                   variant="text"
+                                  aria-label="编辑笔记本标题"
                                   className="w-6 h-6 min-w-[24px] rounded-sm hover:bg-gray-300 text-gray-600"
                                   onClick={(e) => {
                                     e.stopPropagation();
@@ -614,6 +615,7 @@ export default function NotebookSwitcher({
                                   <IconButton
                                     size="sm"
                                     variant="text"
+                                    aria-label="删除笔记本"
                                     className="w-6 h-6 min-w-[24px] rounded-sm hover:bg-red-50 text-gray-500 hover:text-red-600"
                                     onClick={(e) => {
                                       e.stopPropagation();

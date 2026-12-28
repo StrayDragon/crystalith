@@ -1,7 +1,12 @@
 import {
+  ContentCopy as CopyIcon,
+  DataObject as StructuredIcon,
   DriveFileMove as ConvertIcon,
-  Notes as NotesIcon,
+  FormatListBulleted as BulletsIcon,
+  NoteAdd as SaveToNoteIcon,
+  ArrowUpward as SendIcon,
   Source as SourceIcon,
+  Subject as ParagraphIcon,
   ExpandMore as ExpandMoreIcon,
   FileDownload as DownloadIcon,
 } from '@mui/icons-material';
@@ -16,7 +21,6 @@ import { toast } from '../../../../shared/toast';
 import { IconButton, Spinner, Menu, MenuHandler, MenuList, MenuItem } from '../../../../shared/ui';
 import CitationsControl from '../../shared/components/citations/CitationsControl';
 import { EmptyHint } from '../../shared/components/EmptyHint';
-import { IconCopy, IconSave, IconSend } from '../../shared/components/Icons';
 import { SkeletonList } from '../../shared/components/Skeleton';
 import { exportQaJsonDownload, exportQaMarkdownDownload } from '../../shared/evidenceExport';
 import { useCommands } from '../../shared/hooks/useCommands';
@@ -316,7 +320,7 @@ function ChatPanel({
               className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs text-gray-500 dark:text-slate-300 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 hover:text-gray-700 dark:hover:text-slate-100 transition-colors cursor-pointer"
               onClick={() => onSaveToNote?.(stripLeakedToolCallXml(message.content))}
             >
-              <IconSave className="w-3.5 h-3.5" />
+              <SaveToNoteIcon style={{ fontSize: 14 }} />
               保存到笔记
             </button>
             <button
@@ -326,7 +330,7 @@ function ChatPanel({
                 void handleCopy(message.id, stripLeakedToolCallXml(message.content));
               }}
             >
-              <IconCopy className="w-3.5 h-3.5" />
+              <CopyIcon style={{ fontSize: 14 }} />
               {copiedId === message.id ? '已复制' : '复制'}
             </button>
 
@@ -416,7 +420,7 @@ function ChatPanel({
                           className="flex items-center gap-2 py-2 px-3 text-xs"
                           disabled={isConverting}
                         >
-                          <NotesIcon style={{ fontSize: 14 }} />
+                          <ParagraphIcon style={{ fontSize: 14 }} />
                           <span>段落</span>
                         </MenuItem>
                         <MenuItem
@@ -426,7 +430,7 @@ function ChatPanel({
                           className="flex items-center gap-2 py-2 px-3 text-xs"
                           disabled={isConverting}
                         >
-                          <NotesIcon style={{ fontSize: 14 }} />
+                          <BulletsIcon style={{ fontSize: 14 }} />
                           <span>要点</span>
                         </MenuItem>
                         <MenuItem
@@ -436,7 +440,7 @@ function ChatPanel({
                           className="flex items-center gap-2 py-2 px-3 text-xs"
                           disabled={isConverting}
                         >
-                          <NotesIcon style={{ fontSize: 14 }} />
+                          <StructuredIcon style={{ fontSize: 14 }} />
                           <span>结构化</span>
                         </MenuItem>
                       </>
@@ -729,7 +733,7 @@ function ChatPanel({
                   {...tid(TestIds.chatSend)}
                   disabled={draft.trim().length === 0 || isSending || isBlocked}
                 >
-                  <IconSend className="w-4 h-4" />
+                  <SendIcon style={{ fontSize: 20 }} />
                 </IconButton>
               )}
             </div>

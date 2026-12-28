@@ -124,6 +124,8 @@ const ZH_CN_MESSAGES = {
 
   'sources.detail.subtitle': '来源详情 · 支持 RAG 问答',
   'sources.detail.close_aria': '关闭来源详情',
+  'sources.detail.enter_fullscreen': '进入全屏',
+  'sources.detail.exit_fullscreen': '退出全屏',
   'sources.detail.qa_export.download_markdown': '下载为 Markdown',
 
   'messages.convert.connection_required': '未连接到后端服务，暂不支持转换。',

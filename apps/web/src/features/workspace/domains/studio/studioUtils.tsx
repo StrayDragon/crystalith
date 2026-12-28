@@ -1,11 +1,13 @@
 import {
   AccountTree as MindmapIcon,
   Assignment as BriefingIcon,
-  QuestionAnswer as FAQIcon,
-  Quiz as QuizIcon,
+  DataObject as StructuredIcon,
+  FormatListBulleted as BulletsIcon,
   MenuBook as GuideIcon,
+  Quiz as QuizIcon,
+  Style as FAQIcon,
+  Subject as ParagraphIcon,
   Timeline as TimelineIcon,
-  Save as SaveIcon,
   Slideshow as SlidesIcon,
 } from '@mui/icons-material';
 
@@ -108,8 +110,10 @@ export function getToolIcon(type: OutputTypeId) {
     case 'SLIDES':
       return <SlidesIcon {...props} />;
     case 'PARAGRAPH':
+      return <ParagraphIcon {...props} />;
     case 'BULLETS':
+      return <BulletsIcon {...props} />;
     case 'STRUCTURED':
-      return <SaveIcon {...props} />;
+      return <StructuredIcon {...props} />;
   }
 }
