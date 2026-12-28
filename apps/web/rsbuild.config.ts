@@ -3,8 +3,18 @@ import path from 'path';
 import { defineConfig, loadEnv } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 
-const apiProxyTarget = process.env.VITE_API_PROXY_TARGET || 'http://127.0.0.1:8032';
-const slidevProxyTarget = process.env.VITE_SLIDEV_PROXY_TARGET || 'http://127.0.0.1:3030';
+import {
+  DEFAULT_SERVER_PORT,
+  DEFAULT_SLIDEV_PORT,
+  DEFAULT_WEB_PORT,
+} from '../../packages/shared/src/ports.ts';
+
+const apiProxyTarget =
+  process.env.VITE_API_PROXY_TARGET || `http://127.0.0.1:${DEFAULT_SERVER_PORT}`;
+const slidevProxyTarget =
+  process.env.VITE_SLIDEV_PROXY_TARGET ||
+  `http://127.0.0.1:${process.env.CL_SLIDEV_PORT || DEFAULT_SLIDEV_PORT}`;
+const webPort = process.env.CL_WEB_PORT ? parseInt(process.env.CL_WEB_PORT, 10) : DEFAULT_WEB_PORT;
 
 export default defineConfig({
   plugins: [pluginReact()],
@@ -95,8 +105,8 @@ export default defineConfig({
     },
   },
   server: {
-    port: 3000,
-    // Match Slidev: avoid [::1]-only bind so 127.0.0.1:3000 also works.
+    port: webPort,
+    // Match Slidev: avoid [::1]-only bind so 127.0.0.1 also works.
     host: true,
     strictPort: true,
     proxy: {
@@ -120,7 +130,7 @@ export default defineConfig({
         target: apiProxyTarget,
         changeOrigin: true,
       },
-      // Studio iframe uses same-origin /slidev → Slidev CLI (:3030, --base /slidev/)
+      // Studio iframe uses same-origin /slidev → Slidev CLI (--base /slidev/)
       '/slidev': {
         target: slidevProxyTarget,
         changeOrigin: true,

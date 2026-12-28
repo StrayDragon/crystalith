@@ -5,7 +5,7 @@ Bun + TypeScript. Server: Elysia (`apps/server`), web: Rsbuild + React (`apps/we
 ## Commands
 
 - `bun run qa` — PR gate: typecheck + lint + format + static checks + fallow changed-file audit + server/shared unit + web Rstest + e2e @p0.
-- `bun run dev` — server :8032 + web :3000 + slidev (Overmind, daemonized); `bun run dev:attach` for foreground.
+- `bun run dev` — server + web + slidev (Overmind, daemonized); `bun run dev:attach` for foreground.
 - `bun run test` / `bun run test:web` — server+shared unit / web Rstest.
 - `bun run build:binary` — compile the single-file server binary.
 

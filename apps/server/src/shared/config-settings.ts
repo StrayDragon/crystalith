@@ -2,6 +2,7 @@
 // context-window/search/completion/storage/proxy/plugins/optional-services.
 // (Research lives in config-research.ts; the root schema composes everything.)
 import {
+  DEFAULT_SLIDEV_PORT,
   type ModelsSettings,
   type ModelConfig,
   type ModelDefaults,
@@ -68,14 +69,6 @@ export const AppSettingsSchema = z.object({
         .boolean()
         .default(true)
         .describe(desc('app.features.workspace_frontend_bundles_enabled')),
-    })
-    .optional(),
-  cors: z
-    .object({
-      allow_origins: z
-        .array(z.string())
-        .default(['http://localhost:3000'])
-        .describe(desc('app.cors.allow_origins')),
     })
     .optional(),
   startup: z
@@ -453,7 +446,7 @@ export const CacheSettingsSchema = z.object({
 export const SlidesPreviewSchema = z.object({
   base_url: z
     .string()
-    .default('http://127.0.0.1:3030')
+    .default(`http://127.0.0.1:${DEFAULT_SLIDEV_PORT}`)
     .describe(
       desc(
         'slides_preview.base_url',
@@ -471,7 +464,9 @@ export type SlidesPreviewConfig = z.infer<typeof SlidesPreviewSchema>;
 
 /** Typed accessor for the `slides_preview` section (r158). */
 export function getSlidesPreview(): SlidesPreviewConfig {
-  return parseSection(SlidesPreviewSchema, config().raw.slides_preview);
+  const parsed = parseSection(SlidesPreviewSchema, config().raw.slides_preview);
+  const envUrl = envValue('CL_SLIDEV_BASE_URL');
+  return envUrl ? { ...parsed, base_url: envUrl } : parsed;
 }
 
 /** Database settings — v1 SQLAlchemy URL; v2 uses bun:sqlite. */

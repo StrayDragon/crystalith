@@ -1,6 +1,6 @@
 /**
  * Demo capture — three README clips via Playwright 1.64 `page.screencast`
- * against the LIVE dev instance (server :8032 + web :3000).
+ * against the LIVE dev instance.
  *
  * Clips (stable product surface only — skip onboarding / one-off wizards):
  *   chat      基本介绍 + 带引用问答   → 1-overview + 2-chat
@@ -24,7 +24,9 @@ import { join, resolve } from 'node:path';
 
 import { chromium } from '@playwright/test';
 
-const WEB_URL = process.env.DEMO_WEB_URL ?? 'http://localhost:3000';
+import { DEFAULT_WEB_PORT } from '../packages/shared/src/ports.ts';
+
+const WEB_URL = process.env.DEMO_WEB_URL ?? `http://localhost:${DEFAULT_WEB_PORT}`;
 const OUT_DIR = resolve(process.env.OUT_DIR ?? join(import.meta.dirname, '.tmp', 'demo-videos'));
 const NOTEBOOK_NAME = process.env.DEMO_NOTEBOOK ?? 'Crystalith 功能演示';
 const VIEWPORT = { width: 1280, height: 720 };

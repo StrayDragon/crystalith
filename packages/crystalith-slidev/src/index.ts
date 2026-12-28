@@ -6,7 +6,7 @@ const DEFAULT_PREVIEW_URL =
   (import.meta !== undefined &&
     (import.meta as { env?: Record<string, string> }).env?.VITE_SLIDEV_PREVIEW_URL) ||
   // Same-origin path: Vite (dev) / reverse-proxy (prod) forward to Slidev.
-  // Avoid cross-origin http://127.0.0.1:3030 iframes — browsers often refuse them.
+  // Avoid cross-origin Slidev iframes — browsers often refuse them.
   '/slidev';
 
 export function getSlidevPreviewBaseUrl(): string {

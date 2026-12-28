@@ -84,13 +84,13 @@ CL_EMBEDDING_API_BASE=http://127.0.0.1:8080/v1
 CL_EMBEDDING_API_KEY=local
 ```
 
-启动并打开 <http://localhost:3000>：
+启动并打开 <http://localhost:28300>：
 
 ```bash
-bun run dev          # overmind 编排：server :8032 + web :3000 + slidev :3030
+bun run dev          # overmind 编排三进程
 # 或不用 overmind，开两个终端：
-bun run dev:server   # 仅 API :8032
-bun run dev:web      # 仅前端 :3000
+bun run dev:server   # 仅 API
+bun run dev:web      # 仅前端
 ```
 
 可选增强：SearXNG 实例（联网搜索，`CL_SEARXNG_HOST`）、Jina / Firecrawl key（网页抽取增强）、出站代理（`CL_PROXY_*`）。全部环境变量见 [.env.example](.env.example)。
@@ -113,12 +113,12 @@ config/app.yaml              # 运行时配置（不含任何密钥）
 解压后一条命令即可运行（数据、日志均落在当前目录下）：
 
 ```bash
-CL_CHAT_MODEL=… CL_CHAT_API_BASE=… ./crystalith-server   # :8032，API + Web 同端口
+CL_CHAT_MODEL=… CL_CHAT_API_BASE=… ./crystalith-server   # API + Web 同端口
 ```
 
 - 目录里没有 `web/dist/` 时即**纯 API 模式**（headless）：适合裸 CLI / TUI / 第三方 client 直接对接 HTTP API，类型从 `/openapi.json` 衍生。
 - 版本号来自发布 tag，注入 `/health` 与 OpenAPI 文档。
-- **Slidev 幻灯片**：server 自动探测预览进程（`slides_preview.base_url`，默认 `http://127.0.0.1:3030`，env `CL_SLIDEV_BASE_URL` 覆盖）；不可达时 Studio 生成入口自动移除 SLIDES 选项，原因与恢复提示见「诊断」面板。需要幻灯片能力时，把 base_url 指向任一可达的 Slidev 实例即可。
+- **Slidev 幻灯片**：server 自动探测预览进程（`slides_preview.base_url`，可用 env `CL_SLIDEV_BASE_URL` 覆盖）；不可达时 Studio 生成入口自动移除 SLIDES 选项，原因与恢复提示见「诊断」面板。需要幻灯片能力时，把 base_url 指向任一可达的 Slidev 实例即可。
 - 当前发布目标：**Linux x64 / arm64**（由 tag 驱动的 Release 工作流原生构建并逐平台冒烟，推送 `v*.*.*` tag 即自动发版）。macOS / Windows 产物暂缓：Bun 编译产物在 macOS 链接的 Apple SQLite 禁用扩展加载，向量检索不可用（见 [AGENTS.md](AGENTS.md) 的「Distribution」）；Windows 待排查。
 
 **从源码运行**：`bun run build`（前端）+ `bun run build:binary`（编译二进制），运行方式同上。

@@ -19,21 +19,6 @@
             }
           }
         },
-        "cors": {
-          "type": "object",
-          "properties": {
-            "allow_origins": {
-              "description": "app.cors.allow_origins",
-              "default": [
-                "http://localhost:3000"
-              ],
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          }
-        },
         "startup": {
           "type": "object",
           "properties": {
@@ -659,7 +644,7 @@
       "properties": {
         "base_url": {
           "description": "Slidev 预览进程基地址；在 app.yaml 中字面量置空可显式禁用探测（CL_SLIDEV_BASE_URL 留空 = 使用默认值）",
-          "default": "http://127.0.0.1:3030",
+          "default": "http://127.0.0.1:28330",
           "type": "string"
         },
         "probe_timeout_ms": {

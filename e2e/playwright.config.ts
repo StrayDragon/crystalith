@@ -3,10 +3,16 @@ import { resolve } from 'node:path';
 
 import { defineConfig, devices } from '@playwright/test';
 
+import {
+  DEFAULT_SERVER_PORT,
+  DEFAULT_WEB_PORT,
+  E2E_PORT_OFFSET,
+} from '../packages/shared/src/ports.ts';
+
 /**
  * Critical browser gate for Crystalith.
  *
- * - Isolated ports so `bun run e2e` can run beside `bun run dev` (8032/3000).
+ * - Isolated ports (dev defaults + E2E_PORT_OFFSET) so e2e can run beside dev.
  * - Fresh SQLite via CL_DB_PATH under e2e/.tmp/
  * - Live chat/embedding gateways → local mock OpenAI gateway (c100 L1=B)
  *   plus CL_RESEARCH_E2E_STUB=1 deterministic research kernel (c100 L1=A).
@@ -20,9 +26,10 @@ const DB = resolve(TMP, 'crystalith.e2e.db');
 
 mkdirSync(TMP, { recursive: true });
 
-const SERVER_PORT = process.env.CL_E2E_SERVER_PORT ?? '18032';
-const WEB_PORT = process.env.CL_E2E_WEB_PORT ?? '13000';
-const MOCK_GATEWAY_PORT = process.env.CL_E2E_MOCK_GATEWAY_PORT ?? '18039';
+const SERVER_PORT = process.env.CL_E2E_SERVER_PORT ?? String(DEFAULT_SERVER_PORT + E2E_PORT_OFFSET);
+const WEB_PORT = process.env.CL_E2E_WEB_PORT ?? String(DEFAULT_WEB_PORT + E2E_PORT_OFFSET);
+const MOCK_GATEWAY_PORT =
+  process.env.CL_E2E_MOCK_GATEWAY_PORT ?? String(DEFAULT_SERVER_PORT + E2E_PORT_OFFSET + 7);
 const SERVER_URL = `http://127.0.0.1:${SERVER_PORT}`;
 const WEB_URL = `http://127.0.0.1:${WEB_PORT}`;
 const MOCK_GATEWAY_URL = `http://127.0.0.1:${MOCK_GATEWAY_PORT}/v1`;
@@ -136,6 +143,7 @@ export default defineConfig({
       cwd: resolve(ROOT, 'apps/web'),
       env: {
         ...process.env,
+        CL_WEB_PORT: WEB_PORT,
         VITE_API_PROXY_TARGET: SERVER_URL,
       },
     },

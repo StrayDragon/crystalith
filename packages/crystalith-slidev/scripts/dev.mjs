@@ -1,11 +1,13 @@
 #!/usr/bin/env bun
 import { spawn } from 'node:child_process';
 /**
- * Start Slidev against the studio preview markdown (port 3030 by default).
+ * Start Slidev against the studio preview markdown.
  * Does not open a browser — Overmind / Studio iframe consume the URL.
  */
 import fs from 'node:fs';
 import path from 'node:path';
+
+import { DEFAULT_SLIDEV_PORT } from '../../../packages/shared/src/ports.ts';
 
 const __dirname = import.meta.dirname;
 const packageRoot = path.resolve(__dirname, '..');
@@ -28,7 +30,7 @@ if (code !== 0) {
 }
 
 const previewPath = Buffer.concat(chunks).toString('utf8').trim();
-const port = process.env.CL_SLIDEV_PORT || process.env.SLIDEV_PORT || '3030';
+const port = process.env.CL_SLIDEV_PORT || process.env.SLIDEV_PORT || String(DEFAULT_SLIDEV_PORT);
 
 const slidevBin = path.join(packageRoot, 'node_modules', '@slidev', 'cli', 'bin', 'slidev.mjs');
 const rootSlidev = path.join(

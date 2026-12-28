@@ -2,6 +2,7 @@ import {
   AiHealthQuerySchema,
   AiHealthResponseSchema,
   ApiRootSchema,
+  DEFAULT_SERVER_PORT,
   HealthDependenciesSchema,
   HealthResponseSchema,
   type AiHealthResponse,
@@ -291,7 +292,7 @@ if (import.meta.main) {
   // auth is in place.
   const app = createApp().listen({
     hostname: process.env.CL_SERVER_HOST ?? '127.0.0.1',
-    port: process.env.CL_SERVER_PORT ? parseInt(process.env.CL_SERVER_PORT) : 8032,
+    port: process.env.CL_SERVER_PORT ? parseInt(process.env.CL_SERVER_PORT) : DEFAULT_SERVER_PORT,
     // Bun default idleTimeout is 10s and closes quiet in-flight responses
     // (incl. SSE waiting on LLM TTFB). Cap at Bun's max; SSE routes also call
     // server.timeout(req, 0) for indefinite streams.

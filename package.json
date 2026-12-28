@@ -9,7 +9,7 @@
     "e2e"
   ],
   "scripts": {
-    "dev": "bash -c 'source ./scripts/load-cl-env.sh && overmind start -D -N -c slidev -f Procfile && echo \"Overmind daemonized - server :8032 / web :3000 / slidev :3030; attach: bun run dev:attach; stop: overmind quit\"'",
+    "dev": "bash -c 'source ./scripts/load-cl-env.sh && overmind quit >/dev/null 2>&1 || true; for _ in $(seq 40); do [ -S ./.overmind.sock ] || break; overmind status >/dev/null 2>&1 || break; sleep 0.25; done; if [ -S ./.overmind.sock ] && overmind status >/dev/null 2>&1; then echo \"error: previous overmind still shutting down; retry shortly\" >&2; exit 1; fi; rm -f ./.overmind.sock; overmind start -D -N -c slidev -f Procfile && echo \"Overmind daemonized; attach: bun run dev:attach; stop: overmind quit\"'",
     "dev:attach": "bash -c 'source ./scripts/load-cl-env.sh && overmind start -N -c slidev -f Procfile'",
     "dev:server": "bash -c 'source ./scripts/load-cl-env.sh && bun --watch apps/server/src/server.ts'",
     "dev:web": "cd apps/web && bun run dev",

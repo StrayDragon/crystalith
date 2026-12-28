@@ -16,8 +16,8 @@ import { resolveApiBaseUrl } from './apiEnv';
  * - Browser: routes through the dev-server proxy (same-origin, default '')
  * - Override via VITE_API_BASE_URL env
  *
- * Note: In development, the rsbuild dev proxy at :3000 forwards /v1, /v2 etc.
- * to :8032. Eden treaty with empty baseUrl generates relative paths that
+ * Note: In development, the rsbuild dev proxy forwards /v1, /v2 etc. to the
+ * server. Eden treaty with empty baseUrl generates relative paths that
  * resolve to the current page origin, which goes through that proxy.
  */
 function getBaseUrl(): string {

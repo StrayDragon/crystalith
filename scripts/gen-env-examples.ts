@@ -44,7 +44,7 @@ function generateBuildRunExample(descriptors: EnvEntryDescriptor[]): string {
   lines.push('# ============================================================================');
   lines.push('#');
   lines.push('# Quick start:  cp .env.example .env');
-  lines.push('# Then:         bun run dev   # overmind: server :8032 + web :3000 + slidev :3030');
+  lines.push('# Then:         bun run dev');
   lines.push('# Requires:     overmind + tmux on PATH');
   lines.push('# ============================================================================');
   lines.push('#');

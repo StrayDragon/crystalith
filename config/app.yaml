@@ -31,15 +31,6 @@ app:
     enabled: false
     # api_key: "env.CRYSTALITH_API_KEY" (template-rendered)
 
-  cors:
-    # Allowed origins for browser clients (CORS).
-    # Keep this list tight in production.
-    allow_origins:
-      - "http://localhost:3000"
-      - "http://127.0.0.1:3000"
-      - "http://localhost:8080"
-      - "http://127.0.0.1:8080"
-
   startup:
     # If true, automatically runs DB migrations on startup.
     # Recommended for local/dev; for production, prefer controlled migrations.
@@ -271,18 +262,6 @@ cache:
   provider: "memory"
   ttl: 60
   max_size: 2048
-
-# ----------------------------------------------------------------------------
-# Slides preview (Slidev) — SSOT for SLIDES availability diagnostics
-# ----------------------------------------------------------------------------
-# `/v2/workspace/tools` probes `<base_url>/slidev/` (short TTL cache) and fills
-# `diagnostics.slides`; the frontend hides the SLIDES generate entry while the
-# preview process is unreachable. Overriding with an empty env var falls back
-# to the default below; writing a literal empty string (`base_url: ""`) is the
-# explicit kill switch.
-slides_preview:
-  base_url: "{{ env.CL_SLIDEV_BASE_URL | default('http://127.0.0.1:3030') }}"
-  probe_timeout_ms: 1500
 
 # ----------------------------------------------------------------------------
 # Context window

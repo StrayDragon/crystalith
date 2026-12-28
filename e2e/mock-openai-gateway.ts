@@ -3,7 +3,11 @@
  * Enough for AI SDK openai-compatible clients to get a 200 + assistant text.
  * Structured decompose still prefers CL_RESEARCH_E2E_STUB (L1=A).
  */
-const port = Number(process.env.CL_E2E_MOCK_GATEWAY_PORT ?? '18039');
+import { DEFAULT_SERVER_PORT, E2E_PORT_OFFSET } from '../packages/shared/src/ports.ts';
+
+const port = Number(
+  process.env.CL_E2E_MOCK_GATEWAY_PORT ?? DEFAULT_SERVER_PORT + E2E_PORT_OFFSET + 7,
+);
 
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {

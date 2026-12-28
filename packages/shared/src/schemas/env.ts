@@ -14,6 +14,7 @@
 import { z } from 'zod';
 
 import './zod-extend.js';
+import { DEFAULT_SERVER_PORT, DEFAULT_SLIDEV_PORT, DEFAULT_WEB_PORT } from '../ports.js';
 import { desc } from './i18n.js';
 
 // ---------------------------------------------------------------------------
@@ -38,7 +39,10 @@ export type EnvTargetKey = (typeof EnvTarget)[keyof typeof EnvTarget];
 export const BuildRunEnvSchema = z
   .object({
     // --- Server ---
-    CL_SERVER_PORT: z.coerce.number().default(8032).describe(desc('env.CL_SERVER_PORT')),
+    CL_SERVER_PORT: z.coerce
+      .number()
+      .default(DEFAULT_SERVER_PORT)
+      .describe(desc('env.CL_SERVER_PORT')),
 
     CL_SERVER_HOST: z.string().default('127.0.0.1').describe(desc('env.CL_SERVER_HOST')),
 
@@ -92,6 +96,11 @@ export const BuildRunEnvSchema = z
     CL_SEARXNG_HOST: z.string().default('').describe(desc('env.CL_SEARXNG_HOST')),
 
     // --- Slides preview (Slidev) availability probe ---
+    CL_SLIDEV_PORT: z.coerce
+      .number()
+      .default(DEFAULT_SLIDEV_PORT)
+      .describe(desc('env.CL_SLIDEV_PORT')),
+
     CL_SLIDEV_BASE_URL: z.string().default('').describe(desc('env.CL_SLIDEV_BASE_URL')),
 
     // --- Outbound proxy ---
@@ -111,9 +120,11 @@ export const BuildRunEnvSchema = z
     CL_FIRECRAWL_API_BASE: z.string().default('').describe(desc('env.CL_FIRECRAWL_API_BASE')),
 
     // --- Frontend ---
+    CL_WEB_PORT: z.coerce.number().default(DEFAULT_WEB_PORT).describe(desc('env.CL_WEB_PORT')),
+
     VITE_API_PROXY_TARGET: z
       .string()
-      .default('http://127.0.0.1:8032')
+      .default(`http://127.0.0.1:${DEFAULT_SERVER_PORT}`)
       .describe(desc('env.VITE_API_PROXY_TARGET')),
     VITE_LAB_DEMO: z.string().default('').describe(desc('env.VITE_LAB_DEMO')),
   })

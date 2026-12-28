@@ -9,5 +9,6 @@
 //   @crystalith/shared            → this barrel (schemas + inferred types + plugin)
 //   @crystalith/shared/schemas    → Zod schemas only
 //   @crystalith/shared/types      → z.infer<> type aliases + plugin envelope
+export * from './ports.js';
 export * from './schemas/index.js';
 export * from './types/index.js';

@@ -5,14 +5,16 @@
  * Scenarios (order matters for prune):
  *   create_and_stream → node_chat_proposal → accept_prune → budget_finish → progress_revisions
  *
- * Usage (server already on :8032 with CL_* env loaded):
+ * Usage (server already running with CL_* env loaded):
  *   bun scripts/smoke-research-live.ts
  *
  * Env:
- *   CL_SMOKE_BASE   default http://127.0.0.1:8032
+ *   CL_SMOKE_BASE   default http://127.0.0.1:<server port>
  *   CL_SMOKE_DEPTH  shallow | medium | deep (default medium — needs research nodes for prune)
  */
-const BASE = process.env.CL_SMOKE_BASE ?? 'http://127.0.0.1:8032';
+import { DEFAULT_SERVER_PORT } from '../packages/shared/src/ports.ts';
+
+const BASE = process.env.CL_SMOKE_BASE ?? `http://127.0.0.1:${DEFAULT_SERVER_PORT}`;
 const DEPTH = (process.env.CL_SMOKE_DEPTH ?? 'medium') as 'shallow' | 'medium' | 'deep';
 const POLL_INTERVAL_MS = 5_000;
 const STATUS_TIMEOUT_MS = 15 * 60 * 1000;

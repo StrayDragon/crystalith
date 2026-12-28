@@ -168,7 +168,7 @@ CL_DEFAULT_EMBEDDING_MODEL=gateway-embedding    # 指向 app.yaml 条目 id
 4. 对受影响笔记本全量重嵌（sourceIds 取自 `GET /v2/notebooks/:nid/sources`）：
 
    ```bash
-   curl -s -X POST http://127.0.0.1:8032/v2/notebooks/1/sources/batch/re-embed \
+   curl -s -X POST http://127.0.0.1:<CL_SERVER_PORT>/v2/notebooks/1/sources/batch/re-embed \
      -H 'content-type: application/json' \
      -d '{"sourceIds":[1,2,3]}'
    ```
