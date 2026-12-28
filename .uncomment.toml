@@ -6,6 +6,7 @@
 # 测试文件不进门禁：// covers: rN 锚与测试说明是 load-bearing 文本（qa tolerance：测试可带 lint 债）。
 # 上游默认保留名单不含 oxlint-enable 与 fallow-ignore-*，剥掉会让 lint/审计门禁静默失效，
 # 故在 preserve_patterns 补齐；上游默认覆盖这两类后可删（恢复条件见 AGENTS.md Toolchain）。
+# LLMANSPEC: 注入块是 llman-sdd 特殊注入层（START/END 标记，如 AGENTS.md 托管段），一律保留不剥。
 
 [global]
 remove_todos = false
@@ -13,7 +14,7 @@ remove_fixme = false
 remove_docs = false
 use_default_ignores = true
 respect_gitignore = true
-preserve_patterns = ["oxlint-", "fallow-ignore", "@llmanspec:"]
+preserve_patterns = ["eslint-", "oxlint-", "fallow-ignore", "@llmanspec:", "LLMANSPEC:"]
 exclude = [
   "llmanspec/**",
   ".agents/**",

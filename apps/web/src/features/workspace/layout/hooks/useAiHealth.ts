@@ -123,6 +123,7 @@ function useTargetHealth(kind: AiHealthTargetKind, enabled: boolean) {
     refreshInterval: BASIC_REFRESH_INTERVAL_MS,
   });
   const full = useSWR<AiHealthResponse>(fullKey, () => fetchAiHealth(kind, 'full'), {
+    // ~keep — full tier 按需真实推理约束，仅存于此注释
     // Full tier is on-demand only: never auto-revalidate (it may run real inference).
     revalidateOnFocus: false,
     revalidateOnReconnect: false,
@@ -130,6 +131,7 @@ function useTargetHealth(kind: AiHealthTargetKind, enabled: boolean) {
   const fullData = full.data;
   const mutateBasic = basic.mutate;
   useEffect(() => {
+    // ~keep — header dot 同步与 mutate 边界约束，仅存于此注释
     // Sync the header dot immediately: a finished full probe is fresher than basic.
     // Bound mutate (not the global cache) so custom SWR providers are respected.
     if (fullData && syncedFullNonceRef.current !== fullNonce) {

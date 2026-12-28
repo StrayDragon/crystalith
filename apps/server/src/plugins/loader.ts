@@ -1,3 +1,4 @@
+// ~keep — bun compile 静态导入约束（单文件分发），仅存于此注释
 // External plugin discovery/loading (r11): plugins are npm dependencies under
 // the `@crystalith-plugin/*` scope. Install/upgrade/disable takes effect on
 // server restart — no runtime hot-swap. Pure-JS only (no native addons).

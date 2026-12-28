@@ -12,7 +12,7 @@
 // compiles even if the locale hasn't been updated yet.
 //
 // Drift gate: `bun scripts/check-i18n-keys.ts`（挂于 bun run qa）validates all
-// `desc('...')` calls have matching keys in zh/index.json.
+// `desc('...')` calls have matching keys in zh/index.json. ~keep — drift gate 指针，仅存于此注释
 
 import { L } from '../i18n/i18n-util.js';
 

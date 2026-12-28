@@ -5,10 +5,12 @@
 // Extracts: title, content (markdown-like cleaned text), and optional meta
 // tags for author, date, language.
 import { Readability } from '@mozilla/readability';
+// ~keep — bun audit 上游 CVE 钉版与恢复条件，仅存于此注释
 // Known issue (bun audit): cheerio@1.2.0 pins css-what@^6 / domutils@^3 /
 // parse5@^7 (GHSA-4x64-245j-54h4, GHSA-42h4-gpjh-8xhf, GHSA-wp8c-jm64-5g84).
 // Recovery: upgrade cheerio once it allows css-what ^8 / domutils ^4.1, re-run audit.
 import * as cheerio from 'cheerio';
+// ~keep — @types/jsdom 上游滞后与恢复条件，仅存于此注释
 // Known issue: jsdom runtime is 31.x but @types/jsdom's latest on npm is still
 // 30.0.0 (DT has not published 31 types); typecheck runs against the previous
 // major's definitions (current JSDOM usage is compatible).
@@ -37,10 +39,12 @@ export const readabilityExtractor: Extractor = {
     }
     const html = await res.text();
 
+    // ~keep — cheerio 首载双重用途（fallback 源），仅存于此注释
     // Extract meta tags with cheerio (loaded first: also the fallback text
     // source when JSDOM/Readability is unavailable — see guard below).
     const $ = cheerio.load(html);
 
+    // ~keep — Bun undici 上游缺口与恢复条件，仅存于此注释
     // Known env gap (same as features/sources/parsers/html.ts): jsdom 31's
     // constructor unconditionally calls undici's `interceptors.decompress`,
     // which Bun's built-in undici lacks (observed on Bun 1.4.5), so
@@ -54,6 +58,7 @@ export const readabilityExtractor: Extractor = {
       const dom = new JSDOM(html, { url });
       article = new Readability(dom.window.document).parse();
     } catch {
+      // ~keep — env-gap 失败与空 article 语义区分，仅存于此注释
       // Env-gap failure only (above). A null article from a working
       // Readability parse is NOT a failure here: content stays '' so the
       // extractor chain fails over to jina/firecrawl, as before.
@@ -73,6 +78,7 @@ export const readabilityExtractor: Extractor = {
 
     return {
       title: article?.title ?? url,
+      // ~keep — fallback 仅限 env-gap 失败的语义守卫，仅存于此注释
       // Cheerio body-text fallback only when JSDOM itself failed (guard
       // above); a working parse with no article keeps '' → chain failover.
       content: article?.textContent ?? (jsdomFailed ? $('body').text().trim() : ''),

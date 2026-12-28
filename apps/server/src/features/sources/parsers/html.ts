@@ -1,8 +1,10 @@
 import { Readability } from '@mozilla/readability';
+// ~keep — cheerio advisory 指针，仅存于此注释
 // HTML parser using cheerio + @mozilla/readability.
 // Extracts main content from HTML documents for clean text extraction.
 // cheerio upstream advisory notes: see shared/extraction/readability.ts.
 import * as cheerio from 'cheerio';
+// ~keep — @types/jsdom 滞后指针，仅存于此注释
 // jsdom 31 runtime / @types/jsdom 30 lag: see shared/extraction/readability.ts.
 import { JSDOM } from 'jsdom';
 
@@ -17,6 +19,7 @@ export const htmlParser: Parser = {
   async parse(buf: Uint8Array, _filename?: string): Promise<ParseResult> {
     const html = new TextDecoder().decode(buf);
 
+    // ~keep — Bun undici 上游缺口与恢复条件，仅存于此注释
     // Try readability first for article extraction. A JSDOM/Readability
     // failure must not fail the whole parse: the cheerio fallback below
     // already yields body text, so readability is best-effort only.
@@ -33,6 +36,7 @@ export const htmlParser: Parser = {
       const dom = new JSDOM(html);
       const reader = new Readability(dom.window.document);
       const article = reader.parse();
+      // ~keep — 标题元数据保行为（pre-guard 语义），仅存于此注释
       // Title is metadata independent of body emptiness (pre-guard behavior:
       // article?.title was taken unconditionally).
       title = article?.title ?? undefined;

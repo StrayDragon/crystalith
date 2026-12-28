@@ -19,6 +19,7 @@ import { ensureFtsIndex } from './fts';
 import * as schema from './schema';
 import { initVecChunks } from './vectors';
 
+// ~keep — CWD/数据根部署假设，仅存于此注释
 // DB file lives under the data root directory.
 // Default (<data_root>/crystalith.db) assumes CWD = repo root (the root
 // bun scripts ensure this).  Override via CL_DB_PATH env for tests / custom deployments,

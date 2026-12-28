@@ -1,3 +1,4 @@
+// ~keep — tiered 设计与失败降级语义，仅存于此注释
 // AI model health probing — business logic for GET /health/ai.
 //
 // Tiered by design (independent of /health/dependencies):
@@ -63,6 +64,7 @@ function resolveBaseUrl(model: ModelConfig): string | null {
   const configured = model.providerConfig?.baseUrl?.trim().replace(/\/+$/u, '');
   const raw = configured && configured.length > 0 ? configured : DEFAULT_BASE_URLS[model.provider];
   if (!raw) return null;
+  // ~keep — NOT-SET 字面量语义（app.yaml 模板），仅存于此注释
   // Config templates render unset env vars as the literal 'NOT-SET'
   // (config/app.yaml) — that is "not configured", not a reachable host.
   try {
@@ -148,6 +150,7 @@ async function probeModelsHost(
     try {
       modelIds = parseModelIds(await res.json());
     } catch {
+      // ~keep — basic tier 误降级守卫理由，仅存于此注释
       // Reachability alone is enough for the basic tier; an unparsable body
       // must not false-degrade a healthy host.
       modelIds = null;

@@ -334,7 +334,7 @@ export default function WorkspaceHeader({
             </Tooltip>
           )}
 
-          {/* AI health indicator — ambient state, click opens diagnostics */}
+          {/* AI health indicator — ambient state, click opens diagnostics ~keep — 顶栏入口布局说明 */}
           <AiHealthStatusButton
             state={aiHealthState}
             summary={aiHealthSummary}
@@ -349,7 +349,7 @@ export default function WorkspaceHeader({
             }}
           />
 
-          {/* Command palette entry — second from the right edge, left of the settings gear */}
+          {/* Command palette entry — second from the right edge, left of the settings gear ~keep — 顶栏入口布局说明 */}
           {onOpenCommandPalette && (
             <Tooltip content="命令面板 (Ctrl+K)">
               <button
@@ -368,7 +368,7 @@ export default function WorkspaceHeader({
             </Tooltip>
           )}
 
-          {/* Workspace menu — settings, theme */}
+          {/* Workspace menu — settings, theme ~keep — 顶栏入口布局说明 */}
           <Menu placement="bottom-end">
             <MenuHandler>
               <button

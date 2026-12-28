@@ -1,3 +1,4 @@
+// ~keep — env SSOT 再生命令，仅存于此注释
 // @crystalith/shared — Environment variable schema SSOT.
 //
 // Single source of truth for all environment variables used by Crystalith v2.

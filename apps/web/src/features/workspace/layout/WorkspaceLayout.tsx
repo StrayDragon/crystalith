@@ -158,6 +158,7 @@ export default function WorkspaceLayout() {
   });
 
   const dependencyHealth = useDependencyHealth({ enabled: overlays.isDiagnosticsOpen });
+  // ~keep — basic/full 加载时机设计，仅存于此注释
   // AI health basic tier loads on mount/focus for the header status dot
   // (no interval polling); the full tier runs on demand per target.
   const aiHealth = useAiHealth();

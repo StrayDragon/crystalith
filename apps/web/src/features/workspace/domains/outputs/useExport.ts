@@ -49,6 +49,7 @@ async function exportPdf(output: OutputItem, fileName: string) {
   downloadBlob(blob, fileName);
 }
 
+// ~keep — bun audit 上游 CVE 钉版与恢复条件，仅存于此注释
 // Known issue (bun audit): pptxgenjs@4.0.1 pins image-size@^1.2.1
 // (GHSA-5p2g-fcmc-qvqq, GHSA-w3rx-r6r6-pgpr). Recovery: upgrade pptxgenjs
 // once it allows image-size ^2.0.3+, then re-run audit.

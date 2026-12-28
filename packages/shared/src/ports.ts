@@ -1,3 +1,4 @@
+// ~keep — 端口 SSOT 派生与 E2E 隔离理由，仅存于此注释
 // @crystalith/shared — default listen ports SSOT.
 //
 // All runtime defaults derive from here; override via the CL_*_PORT env

@@ -5,11 +5,11 @@
  * 新增行里的普通注释必须删除、转类型/测试/定理，或以 ~keep 给出外部理由。
  * 保留名单与 llman-sdd 托管资产排除见根 .uncomment.toml（不在此处复读）。
  *
- * base 解析：UNCOMMENT_BASE > origin/main > main > HEAD（仅工作区变更），
- * 最终以 git merge-base HEAD <base> 为准（PR diff 语义，主干侧变更不计入）；
+ * base 解析：UNCOMMENT_BASE > origin/main > main，最终以
+ * git merge-base HEAD <base> 为准（PR diff 语义，主干侧变更不计入）；
  * CI 的 PR job 经 env 注入 origin/<base_ref>（见 .github/workflows/ci.yml）。
- * 二进制解析：node_modules/.bin/uncomment（devDep 固定版）> PATH（本地安装）；
- * 两者皆无时 exit 2 并提示 bun install，broken gate 不冒充通过。
+ * 无可用 base ref、或二进制缺失时 exit 2 并提示恢复方式，broken gate 不冒充通过。
+ * 二进制只认 node_modules/.bin/uncomment（devDep 固定版），不走 PATH 兜底。
  *
  * Usage: bun scripts/check-uncomment.ts（bun run qa 内置，经 check:static）
  */
@@ -27,7 +27,8 @@ function refExists(ref: string): boolean {
   return !r.error && r.status === 0;
 }
 
-function resolveBase(): string {
+/** Fail-closed: 无可用 base ref 返回 null，不回退 HEAD 窄化审计范围。 */
+function resolveBase(): string | null {
   const envBase = process.env.UNCOMMENT_BASE?.trim();
   let ref = envBase || '';
   if (!ref) {
@@ -38,7 +39,8 @@ function resolveBase(): string {
       }
     }
   }
-  if (!ref || ref === 'HEAD') return 'HEAD';
+  if (!ref) return null;
+  if (ref === 'HEAD') return ref;
   const mb = spawnSync('git', ['-C', ROOT, 'merge-base', 'HEAD', ref], { encoding: 'utf8' });
   const sha = !mb.error && mb.status === 0 ? mb.stdout.trim() : '';
   return sha || ref;
@@ -46,21 +48,24 @@ function resolveBase(): string {
 
 function resolveBin(): string | null {
   const localBin = join(ROOT, 'node_modules', '.bin', 'uncomment');
-  if (existsSync(localBin)) return localBin;
-  // PATH 兜底：已自行安装的开发环境直接可用，版本以该安装为准。
-  const probe = spawnSync('uncomment', ['--version'], { encoding: 'utf8' });
-  return !probe.error && probe.status === 0 ? 'uncomment' : null;
+  return existsSync(localBin) ? localBin : null;
 }
 
 const bin = resolveBin();
 if (!bin) {
   console.error(
-    'check:uncomment: uncomment binary not found (looked in node_modules/.bin and PATH); run `bun install` and retry',
+    'check:uncomment: uncomment binary not found (node_modules/.bin/uncomment); run `bun install` and retry',
   );
   process.exit(2);
 }
 
 const base = resolveBase();
+if (!base) {
+  console.error(
+    'check:uncomment: no base ref found (looked for UNCOMMENT_BASE, origin/main, main); set UNCOMMENT_BASE or fetch branches and retry',
+  );
+  process.exit(2);
+}
 const result = spawnSync(bin, ['--check', '--changed-lines', '--base', base, ...PATHS], {
   cwd: ROOT,
   stdio: 'inherit',

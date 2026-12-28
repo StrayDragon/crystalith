@@ -38,6 +38,7 @@ export interface SourcesPanelUploadSectionProps {
 const secondaryBtnClass =
   'inline-flex h-8 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2 text-[11px] font-medium text-gray-600 transition-colors hover:border-gray-300 hover:bg-gray-50 hover:text-gray-800 disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-100';
 
+// ~keep — 240px 折叠布局与无障碍名称理由，仅存于此注释
 // Label collapses to icon-only below 240px row width (narrow widget column):
 // sr-only keeps the accessible name + tooltip text without reserving layout width.
 const secondaryLabelClass = 'sr-only @min-[240px]:not-sr-only';
