@@ -1,9 +1,12 @@
+import type { AiHealthResponse } from '@crystalith/shared';
 import {
   Close as CloseIcon,
   ContentCopy as ContentCopyIcon,
+  Fullscreen as FullscreenIcon,
+  FullscreenExit as FullscreenExitIcon,
   Refresh as RefreshIcon,
 } from '@mui/icons-material';
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { copyToClipboard } from '../../../../shared/clipboard';
@@ -29,6 +32,14 @@ interface DiagnosticsDialogProps {
   toolsLoading?: boolean;
   toolsError?: string;
   onRefresh: () => void;
+  /** AI health (/health/ai): basic tier auto-refreshes, full tier on demand. */
+  aiData?: AiHealthResponse | null;
+  aiLoading?: boolean;
+  aiError?: string;
+  aiFullLoadingByTarget?: Partial<Record<'embedding' | 'chat', boolean>>;
+  onRunAiFullCheck?: (target: 'embedding' | 'chat') => void;
+  /** Header "全量检查" action: full-tier probe of every AI target. Falls back to onRefresh. */
+  onRunAiFullCheckAll?: () => void;
 }
 
 function toneForStatus(status: string): { bg: string; text: string } {
@@ -129,9 +140,16 @@ export default function DiagnosticsDialog({
   toolsLoading = false,
   toolsError = '',
   onRefresh,
+  aiData = null,
+  aiLoading = false,
+  aiError = '',
+  aiFullLoadingByTarget = {},
+  onRunAiFullCheck,
+  onRunAiFullCheckAll,
 }: DiagnosticsDialogProps) {
   const { style: modalStyle } = useLayer('modal');
   const modalRef = useRef<HTMLDivElement | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   useFocusTrap({
     active: open,
@@ -168,6 +186,9 @@ export default function DiagnosticsDialog({
     toast.success(t('common.copied_to_clipboard'));
   }, []);
 
+  const anyAiFullLoading =
+    aiFullLoadingByTarget.embedding === true || aiFullLoadingByTarget.chat === true;
+
   if (!open) return null;
 
   return createPortal(
@@ -190,7 +211,9 @@ export default function DiagnosticsDialog({
       <div
         ref={modalRef}
         tabIndex={-1}
-        className="relative bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-3xl mx-4 ux-modal-in overflow-hidden"
+        className={`relative flex flex-col bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full mx-4 ux-modal-in overflow-hidden ${
+          isFullscreen ? 'h-[95vh] max-h-[95vh] max-w-[96rem]' : 'max-w-3xl'
+        }`}
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-slate-700">
           <div className="min-w-0">
@@ -209,11 +232,31 @@ export default function DiagnosticsDialog({
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={onRefresh}
-              className="w-9 h-9 rounded-xl border border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800 flex items-center justify-center text-gray-700 dark:text-slate-200"
-              aria-label={t('workspace.diagnostics.refresh_aria')}
+              onClick={onRunAiFullCheckAll ?? onRefresh}
+              disabled={anyAiFullLoading}
+              {...tid(TestIds.diagnosticsAiFullCheckAll)}
+              className="h-9 px-3 rounded-xl border border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800 disabled:opacity-45 flex items-center justify-center gap-1.5 text-xs text-gray-700 dark:text-slate-200"
             >
-              <RefreshIcon sx={{ fontSize: 18 }} />
+              <RefreshIcon sx={{ fontSize: 16 }} />
+              {anyAiFullLoading ? t('common.loading') : t('workspace.diagnostics.ai_full_check')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsFullscreen((value) => !value)}
+              {...tid(TestIds.diagnosticsToggleFullscreen)}
+              className="w-9 h-9 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-800 flex items-center justify-center text-gray-700 dark:text-slate-200"
+              aria-label={
+                isFullscreen
+                  ? t('workspace.diagnostics.exit_fullscreen')
+                  : t('workspace.diagnostics.enter_fullscreen')
+              }
+              aria-pressed={isFullscreen}
+            >
+              {isFullscreen ? (
+                <FullscreenExitIcon sx={{ fontSize: 18 }} />
+              ) : (
+                <FullscreenIcon sx={{ fontSize: 18 }} />
+              )}
             </button>
             <button
               type="button"
@@ -226,7 +269,11 @@ export default function DiagnosticsDialog({
           </div>
         </div>
 
-        <div className="p-5 max-h-[70vh] overflow-y-auto">
+        <div
+          className={
+            isFullscreen ? 'p-5 flex-1 min-h-0 overflow-y-auto' : 'p-5 max-h-[70vh] overflow-y-auto'
+          }
+        >
           {error ? (
             <div className="mb-4 rounded-xl border border-red-200 dark:border-red-900/30 bg-red-50/60 dark:bg-red-950/20 px-4 py-3">
               <div className="text-sm font-semibold text-red-800 dark:text-red-200">
@@ -370,6 +417,141 @@ export default function DiagnosticsDialog({
                 </div>
               ) : null}
             </div>
+          </div>
+
+          <div className="mt-4">
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <div className="flex items-center gap-2">
+                <div className="text-xs font-semibold text-gray-700 dark:text-slate-200">
+                  {t('workspace.diagnostics.section.ai')}
+                </div>
+                {aiData ? (
+                  <div className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gray-100 text-gray-700 dark:bg-slate-800 dark:text-slate-300">
+                    {aiData.level === 'full'
+                      ? t('workspace.diagnostics.section.ai_level_full')
+                      : t('workspace.diagnostics.section.ai_level_basic')}
+                  </div>
+                ) : null}
+              </div>
+            </div>
+
+            {aiError ? (
+              <div className="mb-3 rounded-xl border border-amber-200 dark:border-amber-900/30 bg-amber-50/60 dark:bg-amber-950/20 px-4 py-3">
+                <div className="text-sm font-semibold text-amber-800 dark:text-amber-200">
+                  {t('workspace.diagnostics.ai_fetch_failed')}
+                </div>
+                <div className="mt-1 text-xs text-amber-700 dark:text-amber-300">{aiError}</div>
+              </div>
+            ) : null}
+
+            {aiLoading && !aiData ? (
+              <div className="rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3 text-sm text-gray-700 dark:text-slate-200">
+                {t('common.loading')}
+              </div>
+            ) : null}
+
+            {aiData ? (
+              <div className="space-y-2">
+                {aiData.targets.map((target) => {
+                  const tone = toneForStatus(target.status);
+                  return (
+                    <div
+                      key={target.target}
+                      className="rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <div className="text-sm font-semibold text-gray-900 dark:text-slate-100">
+                              {target.service}
+                            </div>
+                            <div
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${tone.bg} ${tone.text}`}
+                            >
+                              {labelForOptionalStatus(target.status)}
+                            </div>
+                            {!target.configured ? (
+                              <div className="text-[10px] text-gray-500 dark:text-slate-400">
+                                {t('workspace.diagnostics.disabled_badge')}
+                              </div>
+                            ) : null}
+                            {target.inferenceChecked ? (
+                              <div className="text-[10px] text-gray-500 dark:text-slate-400">
+                                {t('workspace.diagnostics.ai_inference_checked')}
+                              </div>
+                            ) : null}
+                          </div>
+
+                          {target.provider || target.model ? (
+                            <div className="mt-1 text-[11px] text-gray-600 dark:text-slate-400">
+                              {t('workspace.diagnostics.label.model')}
+                              <span className="font-mono">
+                                {target.provider}/{target.model}
+                              </span>
+                            </div>
+                          ) : null}
+
+                          {target.endpoint ? (
+                            <div className="mt-1 text-[11px] text-gray-600 dark:text-slate-400">
+                              {t('workspace.diagnostics.label.endpoint')}{' '}
+                              <span className="font-mono">{target.endpoint}</span>
+                            </div>
+                          ) : null}
+
+                          {target.errorCode ? (
+                            <div className="mt-1 text-[11px] text-gray-600 dark:text-slate-400">
+                              {t('workspace.diagnostics.label.error_code')}{' '}
+                              <span className="font-mono">{target.errorCode}</span>
+                            </div>
+                          ) : null}
+
+                          {target.error ? (
+                            <div className="mt-1 text-[11px] text-red-700 dark:text-red-300">
+                              {target.error}
+                            </div>
+                          ) : null}
+
+                          {target.recoveryHint ? (
+                            <div className="mt-2 text-[11px] text-gray-600 dark:text-slate-400">
+                              {t('workspace.diagnostics.label.recovery_hint')}：
+                              {target.recoveryHint}
+                            </div>
+                          ) : null}
+                        </div>
+
+                        <div className="shrink-0 flex flex-col items-end gap-1">
+                          {target.latencyMs != null ? (
+                            <div className="text-[10px] text-gray-500 dark:text-slate-400">
+                              {t('workspace.diagnostics.label.latency', {
+                                ms: String(target.latencyMs),
+                              })}
+                            </div>
+                          ) : null}
+                          {onRunAiFullCheck ? (
+                            <button
+                              type="button"
+                              onClick={() => onRunAiFullCheck(target.target)}
+                              disabled={aiFullLoadingByTarget[target.target]}
+                              {...tid(TestIds.diagnosticsAiFullCheck(target.target))}
+                              className="px-2 py-1 rounded-md text-[11px] bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800 disabled:opacity-45 flex items-center gap-1"
+                            >
+                              <RefreshIcon sx={{ fontSize: 14 }} />
+                              {aiFullLoadingByTarget[target.target]
+                                ? t('common.loading')
+                                : t('workspace.diagnostics.ai_check')}
+                            </button>
+                          ) : null}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : !aiLoading && !aiError ? (
+              <div className="text-sm text-gray-600 dark:text-slate-300">
+                {t('workspace.diagnostics.ai_empty')}
+              </div>
+            ) : null}
           </div>
 
           <div className="mt-4">

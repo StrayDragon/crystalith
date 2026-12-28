@@ -1,7 +1,10 @@
 import {
+  AiHealthQuerySchema,
+  AiHealthResponseSchema,
   ApiRootSchema,
   HealthDependenciesSchema,
   HealthResponseSchema,
+  type AiHealthResponse,
   type HealthDependencies,
 } from '@crystalith/shared';
 import { openapi } from '@elysiajs/openapi';
@@ -31,6 +34,7 @@ import { workspaceRouter } from './features/workspace/router.ts';
 import { generateOpenApiDocument, registerApiDoc } from './openapi.ts';
 import { pluginRegistry } from './plugins/registry.ts';
 import { recoverInterruptedJobs } from './rag/index-rebuild.ts';
+import { probeAiHealth, probeAiHealthTarget } from './shared/ai-health.ts';
 import { getDefaultChatModel } from './shared/config.ts';
 import { ErrorCode, sendError, AppHttpError, describeUnknownError } from './shared/errors.ts';
 import { probeHealthDependencies } from './shared/health.ts';
@@ -64,6 +68,27 @@ registerApiDoc([
     tags: ['system'],
     responses: { 200: { description: '依赖健康明细' } },
   },
+  {
+    path: '/health/ai',
+    method: 'get',
+    summary: 'AI 模型健康探测（basic = 配置 + 宿主模型列表探活；full 追加 Embedding 向量化实测）',
+    tags: ['system'],
+    responses: { 200: { description: 'AI 模型健康明细（全部目标）' } },
+  },
+  {
+    path: '/health/ai/embedding',
+    method: 'get',
+    summary: 'Embedding 模型健康探测（分级同 /health/ai，仅 Embedding 目标）',
+    tags: ['system'],
+    responses: { 200: { description: 'Embedding 健康明细' } },
+  },
+  {
+    path: '/health/ai/chat',
+    method: 'get',
+    summary: '聊天模型健康探测（分级同 /health/ai，仅聊天目标）',
+    tags: ['system'],
+    responses: { 200: { description: '聊天模型健康明细' } },
+  },
 ]);
 
 // ---------------------------------------------------------------------------
@@ -80,6 +105,9 @@ export function createApp() {
   // Probes & generated docs are polled constantly — never access-log them.
   const SKIP_ACCESS_LOG = new Set([
     '/health',
+    '/health/ai',
+    '/health/ai/chat',
+    '/health/ai/embedding',
     '/health/dependencies',
     '/v2',
     '/v2/health',
@@ -180,6 +208,24 @@ export function createApp() {
         '/health/dependencies',
         async (): Promise<HealthDependencies> => probeHealthDependencies(),
         { response: HealthDependenciesSchema },
+      )
+      .get(
+        '/health/ai',
+        async ({ query }): Promise<AiHealthResponse> =>
+          probeAiHealth(query.level, {}, { force: query.force === '1' }),
+        { query: AiHealthQuerySchema, response: AiHealthResponseSchema },
+      )
+      .get(
+        '/health/ai/embedding',
+        async ({ query }): Promise<AiHealthResponse> =>
+          probeAiHealthTarget('embedding', query.level, {}, { force: query.force === '1' }),
+        { query: AiHealthQuerySchema, response: AiHealthResponseSchema },
+      )
+      .get(
+        '/health/ai/chat',
+        async ({ query }): Promise<AiHealthResponse> =>
+          probeAiHealthTarget('chat', query.level, {}, { force: query.force === '1' }),
+        { query: AiHealthQuerySchema, response: AiHealthResponseSchema },
       )
       .get('/openapi.json', () => generateOpenApiDocument())
       .get('/asyncapi.json', () => generateAsyncApiDocument())

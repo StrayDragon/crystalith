@@ -30,7 +30,13 @@ import type { ChatMessage, Citation, PanelId, SourceItem } from '../shared/types
 import { SOURCE_UPLOAD_ACCEPT } from '../shared/uploadTypes';
 import { buildCommandPaletteCommands } from './commandPaletteCommands';
 import MobilePanelShell from './components/MobilePanelShell';
-import { useDependencyHealth, useWorkspaceOverlays } from './hooks';
+import {
+  deriveAiHealthDotState,
+  summarizeAiHealth,
+  useAiHealth,
+  useDependencyHealth,
+  useWorkspaceOverlays,
+} from './hooks';
 import { useKbJumpHandlers } from './hooks/useKbJumpHandlers';
 import {
   ModularCanvas,
@@ -152,6 +158,9 @@ export default function WorkspaceLayout() {
   });
 
   const dependencyHealth = useDependencyHealth({ enabled: overlays.isDiagnosticsOpen });
+  // AI health basic tier loads on mount/focus for the header status dot
+  // (no interval polling); the full tier runs on demand per target.
+  const aiHealth = useAiHealth();
 
   const slidesQueueStatus = useMemo(() => {
     if (!overlays.slidesQueueJobId) return null;
@@ -775,8 +784,20 @@ export default function WorkspaceLayout() {
         toolsDiagnostics={refine.toolsDiagnostics}
         toolsLoading={refine.toolsLoading}
         toolsError={refine.toolsError}
+        aiData={aiHealth.data}
+        aiLoading={aiHealth.isLoading}
+        aiError={aiHealth.error || aiHealth.fullError}
+        aiFullLoadingByTarget={aiHealth.fullLoadingByTarget}
+        onRunAiFullCheck={aiHealth.runFullCheck}
+        onRunAiFullCheckAll={() => {
+          void dependencyHealth.refresh();
+          void refine.refreshTools();
+          aiHealth.runFullCheck('embedding');
+          aiHealth.runFullCheck('chat');
+        }}
         onRefresh={() => {
           void dependencyHealth.refresh();
+          void aiHealth.refresh();
           void refine.refreshTools();
         }}
       />
@@ -801,6 +822,8 @@ export default function WorkspaceLayout() {
           onDeleteNotebook={notebooks.deleteNotebook}
           onSelectNotebook={notebooks.setActiveNotebookId}
           onOpenDiagnostics={overlays.openDiagnostics}
+          aiHealthState={deriveAiHealthDotState(aiHealth.basicData)}
+          aiHealthSummary={summarizeAiHealth(aiHealth.basicData)}
           onOpenSystemConfig={overlays.openSystemConfig}
           onOpenShortcutHelp={overlays.openShortcutHelp}
           locked={showCanvasControls ? locked : undefined}

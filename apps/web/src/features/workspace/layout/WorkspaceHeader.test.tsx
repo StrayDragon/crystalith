@@ -70,6 +70,23 @@ test('header mounts with notebook switcher, layout lock and topbar search entrie
   expect(screen.getByTestId(TestIds.topbarSearchTrigger)).toBeVisible();
 });
 
+test('ai health status button reflects degraded state and opens diagnostics', async () => {
+  const onOpenDiagnostics = rs.fn();
+  renderHeader({
+    onOpenDiagnostics,
+    aiHealthState: 'degraded',
+    aiHealthSummary: 'Embedding 模型不可用',
+  });
+  await act(async () => {});
+
+  const button = screen.getByTestId(TestIds.aiHealthStatus);
+  expect(button).toBeVisible();
+  expect(button).toHaveAttribute('aria-label', '健康诊断：Embedding 模型不可用');
+
+  fireEvent.click(button);
+  expect(onOpenDiagnostics).toHaveBeenCalledTimes(1);
+});
+
 test('layout lock toggle reflects lock state and fires on toggle click', async () => {
   const onToggleLock = rs.fn();
   renderHeader({ locked: true, onToggleLock });

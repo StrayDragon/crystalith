@@ -22,6 +22,7 @@ export const TestIds = {
 
   // Layout / system
   layoutLockToggle: 'layout-lock-toggle',
+  aiHealthStatus: 'ai-health-status',
   userMenuTrigger: 'user-menu-trigger',
   userMenuDiagnostics: 'user-menu-diagnostics',
   userMenuSystemConfig: 'user-menu-system-config',
@@ -30,6 +31,9 @@ export const TestIds = {
   commandPalette: 'command-palette',
   commandPaletteInput: 'command-palette-input',
   diagnosticsDialog: 'diagnostics-dialog',
+  diagnosticsAiFullCheck: (target: string) => `diagnostics-ai-full-check-${target}`,
+  diagnosticsAiFullCheckAll: 'diagnostics-ai-full-check-all',
+  diagnosticsToggleFullscreen: 'diagnostics-toggle-fullscreen',
   systemConfigDialog: 'system-config-dialog',
   shortcutHelp: 'shortcut-help',
 

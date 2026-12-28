@@ -1,7 +1,7 @@
 import type { SourceTag as SourceTagRead } from '@crystalith/shared';
 import {
   Delete as DeleteIcon,
-  ExpandMore as ExpandMoreIcon,
+  FilterList as FilterListIcon,
   MoreHoriz as MoreHorizIcon,
   Replay as ReplayIcon,
 } from '@mui/icons-material';
@@ -113,7 +113,7 @@ export default function SourcesPanelToolbar({
               className="w-6 h-6 min-w-[24px] rounded-full text-gray-400 dark:text-slate-500 hover:bg-gray-100 dark:hover:bg-slate-800"
               {...tid(TestIds.sourcesSortMenu)}
             >
-              <ExpandMoreIcon style={{ fontSize: 16 }} />
+              <FilterListIcon style={{ fontSize: 16 }} />
             </IconButton>
           </MenuHandler>
           <MenuList

@@ -180,6 +180,41 @@ export const HealthDependenciesSchema = z.object({
 });
 export type HealthDependencies = z.infer<typeof HealthDependenciesSchema>;
 
+/** AI health probe tier: basic = config + models-list reachability, full adds a real embedding inference for the embedding target. */
+export const AiHealthLevelSchema = z.enum(['basic', 'full']);
+export type AiHealthLevel = z.infer<typeof AiHealthLevelSchema>;
+
+export const AiHealthQuerySchema = z.object({
+  level: AiHealthLevelSchema.optional().default('basic'),
+  force: z.enum(['1']).optional(),
+});
+export type AiHealthQuery = z.infer<typeof AiHealthQuerySchema>;
+
+export const AiHealthTargetSchema = z.object({
+  target: z.enum(['embedding', 'chat']),
+  service: z.string(),
+  configured: z.boolean(),
+  provider: z.string().nullable(),
+  model: z.string().nullable(),
+  endpoint: z.string().nullable(),
+  status: z.string(),
+  healthy: z.boolean().nullable(),
+  latencyMs: z.number().nullable().optional(),
+  inferenceChecked: z.boolean().optional(),
+  errorCode: z.string().nullable().optional(),
+  error: z.string().nullable().optional(),
+  recoveryHint: z.string().nullable().optional(),
+});
+export type AiHealthTarget = z.infer<typeof AiHealthTargetSchema>;
+
+export const AiHealthResponseSchema = z.object({
+  status: z.string(),
+  level: AiHealthLevelSchema,
+  generatedAt: IsoTimestampSchema,
+  targets: z.array(AiHealthTargetSchema),
+});
+export type AiHealthResponse = z.infer<typeof AiHealthResponseSchema>;
+
 /**
  * HTTP 204 No Content success body.
  * Elysia strips any returned value to `undefined` for status 204 before

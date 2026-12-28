@@ -31,6 +31,8 @@ import NotebookSwitcher, {
 } from '../domains/notebooks/NotebookSwitcher';
 import { useTheme, type ThemeMode } from '../shared/hooks/useTheme';
 import type { Notebook } from '../shared/types';
+import AiHealthStatusButton from './AiHealthStatusButton';
+import type { AiHealthDotState } from './hooks/useAiHealth';
 
 interface WorkspaceHeaderProps {
   notebooks: Notebook[];
@@ -49,6 +51,9 @@ interface WorkspaceHeaderProps {
   onDeleteNotebook?: (notebookId: number) => Promise<boolean>;
   onSelectNotebook: (notebookId: number | null) => void;
   onOpenDiagnostics?: () => void;
+  /** Ambient AI health indicator (state + one-line summary from /health/ai basic tier). */
+  aiHealthState?: AiHealthDotState;
+  aiHealthSummary?: string;
   onOpenSystemConfig?: () => void;
   onOpenShortcutHelp?: () => void;
   // Modular Canvas controls
@@ -110,6 +115,8 @@ export default function WorkspaceHeader({
   onDeleteNotebook,
   onSelectNotebook,
   onOpenDiagnostics,
+  aiHealthState,
+  aiHealthSummary,
   onOpenSystemConfig,
   onOpenShortcutHelp,
   locked,
@@ -323,6 +330,13 @@ export default function WorkspaceHeader({
               </button>
             </Tooltip>
           )}
+
+          {/* AI health indicator — ambient state, click opens diagnostics */}
+          <AiHealthStatusButton
+            state={aiHealthState}
+            summary={aiHealthSummary}
+            onOpenDiagnostics={onOpenDiagnostics}
+          />
 
           {/* Task inbox (deep research runs) — before avatar */}
           <ResearchTasksTrigger
