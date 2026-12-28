@@ -19,7 +19,7 @@
     "release": "bun scripts/build-release.ts",
     "release:next-pre": "bun scripts/release-next-pre-tag.ts",
     "qa": "bun run check:static && bun run audit:fallow && bun run test && bun run test:web && bun run e2e",
-    "check:static": "bun run check && bun run check:env-examples && bun run check:app-schema && bun run check:i18n-keys && bun run check:spec-test-paths && bun run check:spec-covers && bun run check:outbound-fetch && bun run check:provider-deps && bun run audit:fallow-arch",
+    "check:static": "bun run check && bun run check:env-examples && bun run check:app-schema && bun run check:i18n-keys && bun run check:spec-test-paths && bun run check:spec-covers && bun run check:outbound-fetch && bun run check:provider-deps && bun run check:uncomment && bun run audit:fallow-arch",
     "check": "bun typecheck && bun lint && bun format:check",
     "test": "CL_LOG_LEVEL=error bun test --parallel --only-failures --path-ignore-patterns=\"apps/server/tests/bdd/**\" apps/server/tests/ packages/shared/test/",
     "test:web": "cd apps/web && bun run test:ci",
@@ -48,11 +48,14 @@
     "check:spec-covers": "bun scripts/check-spec-covers.ts",
     "check:outbound-fetch": "bun scripts/check-outbound-fetch.ts",
     "check:provider-deps": "bun scripts/check-provider-deps.ts",
+    "check:uncomment": "bun scripts/check-uncomment.ts",
+    "uncomment": "uncomment",
     "check:bdd-dangling": "bun scripts/check-bdd-dangling.ts",
     "clean": "rm -rf apps/web/dist apps/web/node_modules apps/server/node_modules"
   },
   "devDependencies": {
     "@crystalith-plugin/extractor-arxiv": "workspace:*",
+    "@polylint/uncomment": "3.12.3",
     "fallow": "4.0.1",
     "oxfmt": "^0.84.0",
     "oxlint": "^1.99.0",

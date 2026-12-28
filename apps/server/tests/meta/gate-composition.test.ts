@@ -51,6 +51,7 @@ describe('r213+r216+r218 qa composition', () => {
     expect(cs).toContain('bun run check:spec-covers');
     expect(cs).toContain('bun run check:outbound-fetch');
     expect(cs).toContain('bun run check:provider-deps');
+    expect(cs).toContain('bun run check:uncomment');
     expect(cs).toContain('bun run audit:fallow-arch');
     const check = chain('check');
     expect(check).toContain('bun typecheck');

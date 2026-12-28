@@ -1,0 +1,32 @@
+#:schema https://raw.githubusercontent.com/polylint/uncomment/main/schema/uncomment.schema.json
+
+# 注释卫生门禁配置（bun run check:uncomment，只卡相对 base 的变更行，存量不回溯）。
+# llman-sdd 托管资产（llmanspec/、.agents/、.llman-sdd/）、docs 与 drizzle 快照永不进扫描：
+# 它们由 llman-sdd 生成或迭代中，剥注释等于误伤；排除口径与 llmanspec anchors.ignore 对齐。
+# 测试文件不进门禁：// covers: rN 锚与测试说明是 load-bearing 文本（qa tolerance：测试可带 lint 债）。
+# 上游默认保留名单不含 oxlint-enable 与 fallow-ignore-*，剥掉会让 lint/审计门禁静默失效，
+# 故在 preserve_patterns 补齐；上游默认覆盖这两类后可删（恢复条件见 AGENTS.md Toolchain）。
+
+[global]
+remove_todos = false
+remove_fixme = false
+remove_docs = false
+use_default_ignores = true
+respect_gitignore = true
+preserve_patterns = ["oxlint-", "fallow-ignore", "@llmanspec:"]
+exclude = [
+  "llmanspec/**",
+  ".agents/**",
+  ".llman-sdd/**",
+  "docs/**",
+  "apps/server/drizzle/**",
+  "**/*.test.ts",
+  "**/*.test.tsx",
+  "**/*.spec.ts",
+  "**/*.spec.tsx",
+]
+
+# tag lint（uncomment lint 的 TODO/FIXME 键约定）暂不启用：TODO 键命名未定版，
+# 启用条件为键约定落定且存量以 baseline 或 changed-lines 收口（见 AGENTS.md）。
+[lint]
+enabled = false

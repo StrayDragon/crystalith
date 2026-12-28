@@ -76,6 +76,16 @@ test('typing in the palette input filters commands and shows the no-match state'
   expect(screen.getByText('无匹配命令')).toBeInTheDocument();
 });
 
+test('command row icons render at 16px instead of the MUI 24px default', async () => {
+  renderPalette(makeCommands());
+  fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+  await screen.findByTestId('command-palette');
+
+  const row = screen.getByText('新建笔记本').closest('button');
+  const iconWrapper = row?.querySelector('span');
+  expect(iconWrapper?.className).toContain('[&>svg]:text-[16px]');
+});
+
 test('running a filtered command executes its action and closes the palette', async () => {
   const commands = makeCommands();
   renderPalette(commands);

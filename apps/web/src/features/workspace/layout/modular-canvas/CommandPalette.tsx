@@ -84,9 +84,9 @@ export default function CommandPalette({ open, onClose, commands }: CommandPalet
                 cmd.action();
                 onClose();
               }}
-              className="flex items-center gap-3 w-full px-3 py-2 rounded-lg text-left text-gray-700 dark:text-gray-200 hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-colors"
+              className="flex items-center gap-2.5 w-full px-3 py-2 rounded-lg text-left text-gray-700 dark:text-gray-200 hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-colors"
             >
-              <span className="inline-flex items-center justify-center text-base w-6 shrink-0">
+              <span className="inline-flex items-center justify-center w-5 shrink-0 text-gray-400 dark:text-slate-500 [&>svg]:text-[16px]">
                 {cmd.icon}
               </span>
               <span className="text-xs font-medium">{cmd.label}</span>

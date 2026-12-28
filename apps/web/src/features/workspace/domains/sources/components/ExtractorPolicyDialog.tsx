@@ -8,13 +8,22 @@ import {
   ContentCopy as ContentCopyIcon,
   Refresh as RefreshIcon,
 } from '@mui/icons-material';
-import { type ReactNode, type RefObject, useCallback, useMemo, useRef, useState } from 'react';
+import {
+  type ReactNode,
+  type RefObject,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { createPortal } from 'react-dom';
 
 import { copyToClipboard } from '../../../../../shared/clipboard';
 import { useLayer } from '../../../../../shared/layer';
 import { TestIds, tid } from '../../../../../shared/testids';
 import { toast } from '../../../../../shared/toast';
+import { FullscreenToggleButton, dialogCardClass } from '../../../../../shared/ui';
 import { useFocusTrap } from '../../../shared/hooks/useFocusTrap';
 
 interface ExtractorPolicyDialogProps {
@@ -207,6 +216,8 @@ function DialogHeader({
   totalCount,
   fallbackEnabled,
   refreshDisabled,
+  isFullscreen,
+  onToggleFullscreen,
   onRefresh,
   onClose,
 }: {
@@ -215,6 +226,8 @@ function DialogHeader({
   totalCount: number;
   fallbackEnabled: boolean | null;
   refreshDisabled: boolean;
+  isFullscreen: boolean;
+  onToggleFullscreen: () => void;
   onRefresh: () => void;
   onClose: () => void;
 }) {
@@ -237,6 +250,11 @@ function DialogHeader({
         >
           <RefreshIcon sx={{ fontSize: 18 }} />
         </button>
+        <FullscreenToggleButton
+          isFullscreen={isFullscreen}
+          onToggle={onToggleFullscreen}
+          testId={TestIds.sourcesExtractorToggleFullscreen}
+        />
         <button
           type="button"
           onClick={onClose}
@@ -381,6 +399,7 @@ function DialogBody({
   enabledSet,
   canMutate,
   isSaving,
+  isFullscreen,
   onSetMode,
   onToggle,
 }: {
@@ -391,11 +410,16 @@ function DialogBody({
   enabledSet: Set<string>;
   canMutate: boolean;
   isSaving: boolean;
+  isFullscreen: boolean;
   onSetMode: (mode: 'inherit_global' | 'custom') => void;
   onToggle: (type: string) => void;
 }) {
   return (
-    <div className="p-5 max-h-[70vh] overflow-y-auto">
+    <div
+      className={
+        isFullscreen ? 'p-5 flex-1 min-h-0 overflow-y-auto' : 'p-5 max-h-[70vh] overflow-y-auto'
+      }
+    >
       {!isConnected ? <DisconnectedNotice /> : null}
       <ModeSelector mode={mode} canMutate={canMutate} isSaving={isSaving} onSetMode={onSetMode} />
       {isLoading && sortedExtractors.length === 0 ? <LoadingNotice /> : null}
@@ -414,11 +438,13 @@ function DialogShell({
   modalStyle,
   modalRef,
   onClose,
+  isFullscreen,
   children,
 }: {
   modalStyle: { zIndex: number };
   modalRef: RefObject<HTMLDivElement | null>;
   onClose: () => void;
+  isFullscreen: boolean;
   children: ReactNode;
 }) {
   return (
@@ -440,7 +466,7 @@ function DialogShell({
       <div
         ref={modalRef}
         tabIndex={-1}
-        className="relative bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-3xl mx-4 ux-modal-in overflow-hidden"
+        className={`relative bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full ux-modal-in overflow-hidden ${dialogCardClass(isFullscreen, 'max-w-3xl mx-4')}`}
       >
         {children}
       </div>
@@ -589,6 +615,10 @@ export default function ExtractorPolicyDialog({
 }: ExtractorPolicyDialogProps) {
   const { style: modalStyle } = useLayer('modal');
   const modalRef = useRef<HTMLDivElement | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  useEffect(() => {
+    if (!open) setIsFullscreen(false);
+  }, [open]);
   useFocusTrap({ active: open, containerRef: modalRef, onEscape: onClose });
 
   const { mode, enabledSet, effectiveEnabledTypes, sortedExtractors, usableCount } =
@@ -607,13 +637,20 @@ export default function ExtractorPolicyDialog({
   if (!open) return null;
 
   return createPortal(
-    <DialogShell modalStyle={modalStyle} modalRef={modalRef} onClose={onClose}>
+    <DialogShell
+      modalStyle={modalStyle}
+      modalRef={modalRef}
+      onClose={onClose}
+      isFullscreen={isFullscreen}
+    >
       <DialogHeader
         mode={mode}
         usableCount={usableCount}
         totalCount={extractors.length}
         fallbackEnabled={fallbackEnabled}
         refreshDisabled={!onRefresh || isSaving}
+        isFullscreen={isFullscreen}
+        onToggleFullscreen={() => setIsFullscreen((value) => !value)}
         onRefresh={() => void handleRefresh()}
         onClose={onClose}
       />
@@ -625,6 +662,7 @@ export default function ExtractorPolicyDialog({
         enabledSet={enabledSet}
         canMutate={canMutate}
         isSaving={isSaving}
+        isFullscreen={isFullscreen}
         onSetMode={(nextMode) => void handleSetMode(nextMode)}
         onToggle={(type) => void handleToggleExtractor(type)}
       />

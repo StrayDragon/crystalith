@@ -6,6 +6,7 @@
       "name": "crystalith",
       "devDependencies": {
         "@crystalith-plugin/extractor-arxiv": "workspace:*",
+        "@polylint/uncomment": "3.12.3",
         "fallow": "4.0.1",
         "oxfmt": "^0.84.0",
         "oxlint": "^1.99.0",
@@ -649,6 +650,18 @@
 
     "@polka/url": ["@polka/url@1.0.0-next.29", "", {}, "sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww=="],
 
+    "@polylint/uncomment": ["@polylint/uncomment@3.12.3", "", { "dependencies": { "adm-zip": "^0.6.1", "tar": "^8.0.2" }, "optionalDependencies": { "@polylint/uncomment-darwin-arm64": "3.12.3", "@polylint/uncomment-darwin-x64": "3.12.3", "@polylint/uncomment-linux-arm64-gnu": "3.12.3", "@polylint/uncomment-linux-x64-gnu": "3.12.3", "@polylint/uncomment-win32-x64": "3.12.3" }, "hasInstallScript": true, "bin": { "uncomment": "bin/uncomment" } }, "sha512-SnslQtTngB0e6XSSAB2+v9B9FF6DDmGI0i+94y04qNTpvz0PibAKmBrM0O/vTnCm17ZxDKa/22+lalKQP5bUAQ=="],
+
+    "@polylint/uncomment-darwin-arm64": ["@polylint/uncomment-darwin-arm64@3.12.3", "", { "os": "darwin", "cpu": "arm64" }, "sha512-DCcgsp6VB7DURlA+WSS2RMX3lbBWpeHUJhwnf3X53Opyz7s4Z4bsBU7JEntLM0HUW0o9pE03zxgSe0de0gllwg=="],
+
+    "@polylint/uncomment-darwin-x64": ["@polylint/uncomment-darwin-x64@3.12.3", "", { "os": "darwin", "cpu": "x64" }, "sha512-l2hEJehXUu0+hPz2c3+KeREWJDauxCIUJDZhIAolRn+z3mqyMUPGsknfQ38gRxh3WmV0D+zrqsyqPwJoU8MTnQ=="],
+
+    "@polylint/uncomment-linux-arm64-gnu": ["@polylint/uncomment-linux-arm64-gnu@3.12.3", "", { "os": "linux", "cpu": "arm64", "libc": "glibc" }, "sha512-c9mARxSeNLNWnyxnTHHkYLcmvXbyaBQ7kvqS/gweYlqlCgsV8c1fHArnsqftMkP81lWhBJDtyNu+mRF/BFUPgg=="],
+
+    "@polylint/uncomment-linux-x64-gnu": ["@polylint/uncomment-linux-x64-gnu@3.12.3", "", { "os": "linux", "cpu": "x64", "libc": "glibc" }, "sha512-gn8KxURJ/QQ4OWdNRxk1VpfXw5EeNNLOt7Tritae5ZoDkNQhQAqgNoJ/t/eXL3IwleL0mtxNqIdeo0FLAoqOQg=="],
+
+    "@polylint/uncomment-win32-x64": ["@polylint/uncomment-win32-x64@3.12.3", "", { "os": "win32", "cpu": "x64" }, "sha512-dhQaomRyqgcjVSK8+sLoinGOMpi+tRFbIKMWj5oE2PzZ1t8ia1uk8nyOH+i1s+ObZvls9OG4LcpnuyPdb4a+dg=="],
+
     "@popperjs/core": ["@popperjs/core@2.11.8", "", {}, "sha512-P1st0aksCrn9sGZhp8GMYwBnQsbvAWsZAX44oXNNvLHGqAOcoVxmjZiohstwQ7SqKnbR47akdNi+uleWD8+g6A=="],
 
     "@quansync/fs": ["@quansync/fs@1.1.0", "", { "dependencies": { "quansync": "^1.0.0" } }, "sha512-qAPG/t3HqML1TlN7sY/pTbEjzFVAKsMjNNMGheyDosro+kT4iw2KCUoHcVdmliwWjorm4elZbgNQyU2eD97eDg=="],
@@ -1190,6 +1203,8 @@
     "acorn": ["acorn@8.19.0", "", { "bin": { "acorn": "bin/acorn" } }, "sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw=="],
 
     "acorn-jsx": ["acorn-jsx@5.3.2", "", { "peerDependencies": { "acorn": "^6.0.0 || ^7.0.0 || ^8.0.0" } }, "sha512-rq9s+JNhf0IChjtDXxllJ7g41oZk5SlXtp0LHwyA5cejwn7vKmKp4pPri6YEePv2PU65sAsegbXtIinmDFDXgQ=="],
+
+    "adm-zip": ["adm-zip@0.6.2", "", {}, "sha512-21hdgMRj5XdAsF0JLYYr1wELN7nOMtYydGAGqhfjsc60FA8cz4iWlQdfqGi/XEfb7V8UES14DhONbu86jqcN1A=="],
 
     "ai": ["ai@7.1.20", "", { "dependencies": { "@ai-sdk/gateway": "4.0.180", "@ai-sdk/provider": "4.0.43", "@ai-sdk/provider-utils": "5.0.99" }, "peerDependencies": { "zod": "^3.25.76 || ^4.1.8" } }, "sha512-G9WB3ySgM3Bz+0YsHcupuokODZAZucSgMZFXwa7GV8MjxD0njAM6lTabQ7n1K8YMpzTmvNUJtJ1Jgw0T6yIZsg=="],
 
@@ -2332,6 +2347,8 @@
     "tailwindcss": ["tailwindcss@4.3.5", "", {}, "sha512-FcQk9BuffmEHJP2G0XmB2SplU1aLTI7j07Kunk+U74Ny+XiWOtzXz9aujFZ/avntw1e2cOv/3PkgzflQ7gX2vQ=="],
 
     "tapable": ["tapable@2.3.3", "", {}, "sha512-uxc/zpqFg6x7C8vOE7lh6Lbda8eEL9zmVm/PLeTPBRhh1xCgdWaQ+J1CUieGpIfm2HdtsUpRv+HshiasBMcc6A=="],
+
+    "tar": ["tar@8.2.3", "", {}, "sha512-we+Kl9CewW7UKfWyucbG0RaTM19pAroyV7nb1+/nW39rv04rj3Re08IAdsSACxGDbQLWbwTDuToWT0nWVJHBeQ=="],
 
     "text-segmentation": ["text-segmentation@1.0.3", "", { "dependencies": { "utrie": "^1.0.2" } }, "sha512-iOiPUo/BGnZ6+54OsWxZidGCsdU8YbE4PSpdPinp7DeMtUJNJBoJ/ouUSTJjHkh1KntHaltHl/gDs2FC4i5+Nw=="],
 

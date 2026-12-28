@@ -1,10 +1,15 @@
 import { Close as CloseIcon } from '@mui/icons-material';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { useLayer } from '../../../shared/layer';
 import { TestIds, tid } from '../../../shared/testids';
-import { IconButton, Typography } from '../../../shared/ui';
+import {
+  FullscreenToggleButton,
+  IconButton,
+  Typography,
+  dialogCardClass,
+} from '../../../shared/ui';
 import type { ShortcutCategory, WorkspaceShortcutDefinition } from '../shared/shortcuts';
 
 interface ShortcutHelpPanelProps {
@@ -32,6 +37,11 @@ function renderShortcutCombo(combo: string) {
 
 export default function ShortcutHelpPanel({ open, shortcuts, onClose }: ShortcutHelpPanelProps) {
   const { style: modalStyle } = useLayer('modal', 20);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    if (!open) setIsFullscreen(false);
+  }, [open]);
 
   const groupedShortcuts = useMemo(() => {
     const groups = new Map<ShortcutCategory, WorkspaceShortcutDefinition[]>();
@@ -66,7 +76,9 @@ export default function ShortcutHelpPanel({ open, shortcuts, onClose }: Shortcut
         aria-label="关闭快捷键帮助"
         tabIndex={-1}
       />
-      <section className="relative flex w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900">
+      <section
+        className={`relative flex w-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900 ${dialogCardClass(isFullscreen, 'max-w-2xl')}`}
+      >
         <header className="flex items-center justify-between border-b border-gray-200 px-5 py-4 dark:border-slate-700">
           <div className="space-y-0.5">
             <Typography
@@ -79,18 +91,31 @@ export default function ShortcutHelpPanel({ open, shortcuts, onClose }: Shortcut
               使用以下快捷键快速操作工作区
             </Typography>
           </div>
-          <IconButton
-            variant="text"
-            size="sm"
-            className="h-8 w-8 rounded-full text-gray-600 hover:bg-gray-100 dark:text-slate-300 dark:hover:bg-slate-800"
-            onClick={onClose}
-            aria-label="关闭快捷键帮助"
-          >
-            <CloseIcon style={{ fontSize: 18 }} />
-          </IconButton>
+          <div className="flex shrink-0 items-center gap-2">
+            <FullscreenToggleButton
+              isFullscreen={isFullscreen}
+              onToggle={() => setIsFullscreen((value) => !value)}
+              testId={TestIds.shortcutHelpToggleFullscreen}
+            />
+            <IconButton
+              variant="text"
+              size="sm"
+              className="h-8 w-8 rounded-full text-gray-600 hover:bg-gray-100 dark:text-slate-300 dark:hover:bg-slate-800"
+              onClick={onClose}
+              aria-label="关闭快捷键帮助"
+            >
+              <CloseIcon style={{ fontSize: 18 }} />
+            </IconButton>
+          </div>
         </header>
 
-        <div className="max-h-[70vh] overflow-y-auto px-5 py-4">
+        <div
+          className={
+            isFullscreen
+              ? 'min-h-0 flex-1 overflow-y-auto px-5 py-4'
+              : 'max-h-[70vh] overflow-y-auto px-5 py-4'
+          }
+        >
           <div className="space-y-5">
             {CATEGORY_ORDER.map((category) => {
               const items = groupedShortcuts.get(category) ?? [];

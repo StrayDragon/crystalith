@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw';
 import type { ReactNode } from 'react';
 import { SWRConfig } from 'swr';
 
+import { TestIds } from '../../../../shared/testids';
 import { toast } from '../../../../shared/toast';
 import { server } from '../../../../test-utils/msw/server';
 import { TestProviders } from '../../../../test-utils/providers';
@@ -134,4 +135,31 @@ test('toggles preset enabled state and deletes a preset with confirm', async () 
   await waitFor(() => {
     expect(screen.queryByText('/prompt:demo')).not.toBeInTheDocument();
   });
+});
+
+test('fullscreen toggle expands the card to 95vw/95vh and back', async () => {
+  server.use(http.get('*/v2/prompt-presets', () => HttpResponse.json([])));
+
+  render(
+    <TestProviders>
+      <SwrWrapper>
+        <SystemConfigDialog open={true} onClose={rs.fn()} />
+      </SwrWrapper>
+    </TestProviders>,
+  );
+
+  const toggle = await screen.findByTestId(TestIds.systemConfigToggleFullscreen);
+  expect(toggle).toHaveAttribute('aria-label', '进入全屏');
+  expect(toggle).toHaveAttribute('aria-pressed', 'false');
+
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute('aria-label', '退出全屏');
+  expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  expect(
+    screen.getByTestId(TestIds.systemConfigDialog).querySelector('div.w-\\[95vw\\]'),
+  ).not.toBeNull();
+
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute('aria-label', '进入全屏');
+  expect(toggle).toHaveAttribute('aria-pressed', 'false');
 });

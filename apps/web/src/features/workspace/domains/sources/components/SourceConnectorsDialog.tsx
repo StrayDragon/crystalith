@@ -14,6 +14,7 @@ import { parseServerError } from '../../../../../api/parseServerError';
 import { useLayer } from '../../../../../shared/layer';
 import { TestIds, tid } from '../../../../../shared/testids';
 import { toast } from '../../../../../shared/toast';
+import { FullscreenToggleButton, dialogCardClass } from '../../../../../shared/ui';
 import { useFocusTrap } from '../../../shared/hooks/useFocusTrap';
 import type {
   SourceConnectorsListResponse,
@@ -632,9 +633,11 @@ export default function SourceConnectorsDialog({
   const [syncCheck, setSyncCheck] = useState<SyncCheckResult | null>(null);
   const [syncApplyResult, setSyncApplyResult] = useState<ImportScopeApplyResponse | null>(null);
   const [busy, setBusy] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   useEffect(() => {
     if (!open) return;
+    setIsFullscreen(false);
     setStep('select');
     setSelectedConnectorId('');
     setConnectionConfig({});
@@ -965,6 +968,11 @@ export default function SourceConnectorsDialog({
           >
             <RefreshIcon sx={{ fontSize: 18 }} />
           </button>
+          <FullscreenToggleButton
+            isFullscreen={isFullscreen}
+            onToggle={() => setIsFullscreen((value) => !value)}
+            testId={TestIds.sourcesConnectorsToggleFullscreen}
+          />
           <button
             type="button"
             onClick={onClose}
@@ -976,7 +984,16 @@ export default function SourceConnectorsDialog({
         </div>
       </div>
     );
-  }, [binding, busy, canQuery, handleRefreshConnectors, onClose, selectedConnector, step]);
+  }, [
+    binding,
+    busy,
+    canQuery,
+    handleRefreshConnectors,
+    isFullscreen,
+    onClose,
+    selectedConnector,
+    step,
+  ]);
 
   const footer = useMemo(() => {
     const showBack = step !== 'select';
@@ -1130,11 +1147,15 @@ export default function SourceConnectorsDialog({
       <div
         ref={modalRef}
         tabIndex={-1}
-        className="relative bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-5xl mx-4 ux-modal-in overflow-hidden"
+        className={`relative bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full ux-modal-in overflow-hidden ${dialogCardClass(isFullscreen, 'max-w-5xl mx-4')}`}
       >
         {renderHeader}
 
-        <div className="p-5 max-h-[70vh] overflow-y-auto">
+        <div
+          className={
+            isFullscreen ? 'p-5 flex-1 min-h-0 overflow-y-auto' : 'p-5 max-h-[70vh] overflow-y-auto'
+          }
+        >
           {step === 'select' && (
             <SourceConnectorSelectStep
               isConnected={isConnected}

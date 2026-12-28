@@ -8,7 +8,6 @@ import {
   LightMode as LightModeIcon,
   Lock as LockIcon,
   LockOpen as LockOpenIcon,
-  MonitorHeart as MonitorHeartIcon,
   Settings as SettingsIcon,
   SettingsBrightness as SystemThemeIcon,
   Widgets as WidgetsIcon,
@@ -350,7 +349,26 @@ export default function WorkspaceHeader({
             }}
           />
 
-          {/* Workspace menu — settings, commands, theme */}
+          {/* Command palette entry — second from the right edge, left of the settings gear */}
+          {onOpenCommandPalette && (
+            <Tooltip content="命令面板 (Ctrl+K)">
+              <button
+                type="button"
+                onClick={onOpenCommandPalette}
+                aria-label="打开命令面板"
+                {...tid(TestIds.commandPaletteTrigger)}
+                className="flex h-8 items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-2.5 text-xs text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-800 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+              >
+                <CommandMenuIcon sx={{ fontSize: 15 }} />
+                <span className="hidden md:inline">命令面板</span>
+                <kbd className="hidden rounded border border-gray-200 bg-white px-1 font-mono text-[10px] leading-4 text-gray-400 md:inline-flex dark:border-slate-600 dark:bg-slate-900 dark:text-slate-500">
+                  ⌘K
+                </kbd>
+              </button>
+            </Tooltip>
+          )}
+
+          {/* Workspace menu — settings, theme */}
           <Menu placement="bottom-end">
             <MenuHandler>
               <button
@@ -387,19 +405,6 @@ export default function WorkspaceHeader({
                   工具
                 </span>
               </div>
-              {onOpenCommandPalette && (
-                <MenuItem
-                  onClick={onOpenCommandPalette}
-                  className="flex items-center gap-2.5 py-2 px-3 text-xs rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800"
-                  {...tid(TestIds.userMenuCommandPalette)}
-                >
-                  <CommandMenuIcon style={{ fontSize: 14 }} />
-                  <span className="flex-1">命令面板</span>
-                  <kbd className="ml-auto text-[10px] px-1.5 py-0.5 bg-gray-100 dark:bg-slate-800 rounded-sm text-gray-400 dark:text-slate-500 font-mono">
-                    ⌘K
-                  </kbd>
-                </MenuItem>
-              )}
               {onOpenSystemConfig && (
                 <MenuItem
                   onClick={onOpenSystemConfig}
@@ -421,16 +426,6 @@ export default function WorkspaceHeader({
                   <kbd className="ml-auto text-[10px] px-1.5 py-0.5 bg-gray-100 dark:bg-slate-800 rounded-sm text-gray-400 dark:text-slate-500 font-mono">
                     Ctrl+?
                   </kbd>
-                </MenuItem>
-              )}
-              {onOpenDiagnostics && (
-                <MenuItem
-                  onClick={onOpenDiagnostics}
-                  className="flex items-center gap-2.5 py-2 px-3 text-xs rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800"
-                  {...tid(TestIds.userMenuDiagnostics)}
-                >
-                  <MonitorHeartIcon style={{ fontSize: 14 }} />
-                  <span>健康 / 诊断</span>
                 </MenuItem>
               )}
               <hr className="my-1.5 border-gray-100 dark:border-slate-700" />

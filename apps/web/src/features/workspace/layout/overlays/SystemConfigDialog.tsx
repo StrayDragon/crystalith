@@ -5,7 +5,7 @@ import {
   Edit as EditIcon,
   Refresh as RefreshIcon,
 } from '@mui/icons-material';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { copyToClipboard } from '../../../../shared/clipboard';
@@ -13,6 +13,7 @@ import ConfirmPopover from '../../../../shared/ConfirmPopover';
 import { useLayer } from '../../../../shared/layer';
 import { TestIds, tid } from '../../../../shared/testids';
 import { toast } from '../../../../shared/toast';
+import { FullscreenToggleButton, dialogCardClass } from '../../../../shared/ui';
 import { useFocusTrap } from '../../shared/hooks/useFocusTrap';
 import { usePromptPresets } from '../../shared/hooks/usePromptPresets';
 
@@ -58,6 +59,11 @@ export default function SystemConfigDialog({ open, onClose }: SystemConfigDialog
 
   const [editor, setEditor] = useState<EditorState | null>(null);
   const [saving, setSaving] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    if (!open) setIsFullscreen(false);
+  }, [open]);
 
   useFocusTrap({
     active: open,
@@ -214,7 +220,7 @@ export default function SystemConfigDialog({ open, onClose }: SystemConfigDialog
       <div
         ref={modalRef}
         tabIndex={-1}
-        className="relative bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-4xl mx-4 ux-modal-in overflow-hidden"
+        className={`relative bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full ux-modal-in overflow-hidden ${dialogCardClass(isFullscreen, 'max-w-4xl mx-4')}`}
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-slate-700">
           <div className="min-w-0">
@@ -236,6 +242,11 @@ export default function SystemConfigDialog({ open, onClose }: SystemConfigDialog
             >
               <RefreshIcon sx={{ fontSize: 18 }} />
             </button>
+            <FullscreenToggleButton
+              isFullscreen={isFullscreen}
+              onToggle={() => setIsFullscreen((value) => !value)}
+              testId={TestIds.systemConfigToggleFullscreen}
+            />
             <button
               type="button"
               onClick={() => {
@@ -250,7 +261,11 @@ export default function SystemConfigDialog({ open, onClose }: SystemConfigDialog
           </div>
         </div>
 
-        <div className="p-5 max-h-[75vh] overflow-y-auto">
+        <div
+          className={
+            isFullscreen ? 'p-5 flex-1 min-h-0 overflow-y-auto' : 'p-5 max-h-[75vh] overflow-y-auto'
+          }
+        >
           {error ? (
             <div className="mb-4 rounded-xl border border-red-200 dark:border-red-900/30 bg-red-50/60 dark:bg-red-950/20 px-4 py-3">
               <div className="text-sm font-semibold text-red-800 dark:text-red-200">加载失败</div>

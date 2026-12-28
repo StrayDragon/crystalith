@@ -27,10 +27,10 @@ export const TestIds = {
   // Layout / system
   layoutLockToggle: 'layout-lock-toggle',
   userMenuTrigger: 'user-menu-trigger',
-  userMenuDiagnostics: 'user-menu-diagnostics',
+  aiHealthStatus: 'ai-health-status',
   userMenuSystemConfig: 'user-menu-system-config',
   userMenuShortcutHelp: 'user-menu-shortcut-help',
-  userMenuCommandPalette: 'user-menu-command-palette',
+  commandPaletteTrigger: 'command-palette-trigger',
   commandPalette: 'command-palette',
   commandPaletteInput: 'command-palette-input',
   diagnosticsDialog: 'diagnostics-dialog',

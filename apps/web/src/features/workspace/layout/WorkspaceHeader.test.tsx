@@ -87,6 +87,42 @@ test('ai health status button reflects degraded state and opens diagnostics', as
   expect(onOpenDiagnostics).toHaveBeenCalledTimes(1);
 });
 
+test('command palette trigger sits second from the right edge and fires on click', async () => {
+  const onOpenCommandPalette = rs.fn();
+  renderHeader({ onOpenCommandPalette });
+  await act(async () => {});
+
+  const trigger = screen.getByTestId(TestIds.commandPaletteTrigger);
+  expect(trigger).toBeVisible();
+  expect(trigger).toHaveAttribute('aria-label', '打开命令面板');
+
+  // 第二顺位：位于设置齿轮左侧（DOM 顺序在 settings gear 之前）
+  const settingsGear = screen.getByTestId(TestIds.userMenuTrigger);
+  expect(
+    trigger.compareDocumentPosition(settingsGear) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+
+  fireEvent.click(trigger);
+  expect(onOpenCommandPalette).toHaveBeenCalledTimes(1);
+});
+
+test('user menu no longer carries command palette or health/diagnostics entries', async () => {
+  renderHeader({
+    onOpenCommandPalette: rs.fn(),
+    onOpenDiagnostics: rs.fn(),
+    onOpenSystemConfig: rs.fn(),
+  });
+  await act(async () => {});
+
+  fireEvent.click(screen.getByTestId(TestIds.userMenuTrigger));
+  expect(await screen.findByText('系统配置')).toBeInTheDocument();
+
+  // 健康/诊断已由顶栏健康状态按钮承担，菜单内不再重复出现
+  expect(screen.queryByText('健康 / 诊断')).not.toBeInTheDocument();
+  // 命令面板已移出菜单；仅剩顶栏药丸入口一处文案
+  expect(screen.getAllByText('命令面板')).toHaveLength(1);
+});
+
 test('layout lock toggle reflects lock state and fires on toggle click', async () => {
   const onToggleLock = rs.fn();
   renderHeader({ locked: true, onToggleLock });

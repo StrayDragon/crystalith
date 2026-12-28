@@ -103,3 +103,30 @@ test('unbind deletes binding and shows success toast', async () => {
   expect(deletePath).toContain(`/v2/source-connector-bindings/${BINDING_ID}`);
   expect(toast.success).toHaveBeenCalledWith('已解除连接器绑定');
 });
+
+test('fullscreen toggle expands the card to 95vw/95vh and back', async () => {
+  server.use(
+    http.get('*/v2/notebooks/:notebookId/source-connectors', () =>
+      HttpResponse.json({ connectors: [CONNECTOR] }),
+    ),
+  );
+
+  render(
+    <TestProvidersWithSWR>
+      <SourceConnectorsDialog open onClose={rs.fn()} notebookId={1} isConnected />
+    </TestProvidersWithSWR>,
+  );
+
+  const toggle = await screen.findByTestId('sources-connectors-toggle-fullscreen');
+  expect(toggle).toHaveAttribute('aria-pressed', 'false');
+
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute('aria-label', '退出全屏');
+  expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  expect(
+    screen.getByTestId('sources-connectors-dialog').querySelector('div.w-\\[95vw\\]'),
+  ).not.toBeNull();
+
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute('aria-pressed', 'false');
+});

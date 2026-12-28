@@ -8,6 +8,7 @@ export { Popover, PopoverContent, PopoverHandler } from './Popover';
 export { CoachMarkCountdown, CoachMarkPopover } from './CoachMarkPopover';
 export { Tooltip, TooltipProvider } from './Tooltip';
 export { Dialog, DialogBody, DialogFooter, DialogHeader } from './Dialog';
+export { FullscreenToggleButton, dialogCardClass } from './FullscreenToggleButton';
 export { Alert, Checkbox, Input, Progress, Textarea } from './FormControls';
 export { Option, Select } from './Select';
 export { Tab, TabPanel, Tabs, TabsBody, TabsHeader } from './Tabs';

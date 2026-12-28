@@ -263,9 +263,16 @@ test.describe('@p0 workspace smoke', () => {
     await expect(page.getByTestId(TestIds.commandPalette)).toHaveCount(0);
   });
 
-  test('L03: user menu opens diagnostics via testid', async ({ page }) => {
-    await page.getByTestId(TestIds.userMenuTrigger).click();
-    await page.getByTestId(TestIds.userMenuDiagnostics).click();
+  test('L02: command palette opens via topbar trigger', async ({ page }) => {
+    await page.getByTestId(TestIds.commandPaletteTrigger).click();
+    await expect(page.getByTestId(TestIds.commandPalette)).toBeVisible();
+    await expect(page.getByTestId(TestIds.commandPaletteInput)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId(TestIds.commandPalette)).toHaveCount(0);
+  });
+
+  test('L03: topbar ai health button opens diagnostics via testid', async ({ page }) => {
+    await page.getByTestId(TestIds.aiHealthStatus).click();
     await expect(page.getByTestId(TestIds.diagnosticsDialog)).toBeVisible();
     await page.keyboard.press('Escape');
   });
