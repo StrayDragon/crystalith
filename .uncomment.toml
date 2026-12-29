@@ -25,6 +25,7 @@ exclude = [
   "**/*.test.tsx",
   "**/*.spec.ts",
   "**/*.spec.tsx",
+  ".agents/skills/llman-sdd-*/**",
 ]
 
 # tag lint（uncomment lint 的 TODO/FIXME 键约定）暂不启用：TODO 键命名未定版，

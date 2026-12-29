@@ -4,7 +4,7 @@
 
 ## 步骤
 
-1. 运行 `llman-sdd theorem list` 核对新想法与活跃项目定理是否存在冲突；若冲突先向人类暴露并确认。
-2. 运行 `llman-sdd change new <id>`（或 `llman-sdd change new --from "<描述>"`）生成骨架。
-3. 补齐 `proposal.md` 的 frontmatter（`title`、`depends_on`、`needs_specs_change`）与自由正文摘要；必要时可在同一目录补充草图、交互式 HTML 或笔记。
-4. 运行 `llman-sdd validate <id>` 确认结构合法后即止，把下一步选择权交还人类（后续若在默认分支启动 `change start <id>`，先 `git commit` 草案保持工作树干净）。
+- **核对项目定理**：运行 `llman-sdd theorem list` 核对新想法与活跃项目定理是否存在冲突；若冲突先向人类暴露并确认。
+- **生成提案骨架**：运行 `llman-sdd change new <id>`（或 `llman-sdd change new --from "<描述>"`）生成骨架。
+- **补齐草案信息**：补齐 `proposal.md` 的 frontmatter（`title`、`depends_on`、`needs_specs_change`）与自由正文摘要；必要时可在同一目录补充草图、交互式 HTML 或笔记。
+- **结构校验即止**：运行 `llman-sdd validate <id>` 确认结构合法后即止，把下一步选择权交还人类（后续若在默认分支启动 `change start <id>`，先 `git commit` 草案保持工作树干净）。

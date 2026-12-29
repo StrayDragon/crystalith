@@ -1,3 +1,9 @@
+<!-- LLMANSPEC:START -->
+
+本项目以 `llmanspec/` 承载 llman-sdd 工作流；动手前先读 `llmanspec/AGENTS.md`（托管块，每会话仅加载一次）。
+已启用的可选模块配置：specs、changes、glossary、theorems（见 `llmanspec/config.yaml` 的 `modules:` 段）。
+<!-- LLMANSPEC:END -->
+
 # Crystalith — agent guidelines
 
 Bun + TypeScript. Server: Elysia (`apps/server`), web: Rsbuild + React (`apps/web`), wire schemas: `packages/shared`.
